@@ -28,6 +28,11 @@
 			"allowedVersions": "<7"
 		},
 		{
+			"description": "storybook-addon-tag-badges 4 requires Storybook 11 (peer ^11, imports storybook/theming/emotion) and breaks the Storybook 10 builds on main. Hold it below 4; feat/storybook-11 (#1057) bumps it with Storybook and deletes this rule.",
+			"matchPackageNames": ["storybook-addon-tag-badges"],
+			"allowedVersions": "<4"
+		},
+		{
 			"description": "The toolchain pins (mise, nvm) move with packageManager, so they merge themselves too.",
 			"matchManagers": ["mise", "nvm"],
 			"matchUpdateTypes": ["minor", "patch", "pin", "digest"],
