@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "components": {
+    "example-component-snapshot": {
+      "id": "example-component-snapshot",
+      "name": "Button",
+      "description": "Primary UI component for user interaction",
+      "docgen": {
+        "$ref": "../services/core/docgen/example-component-snapshot.json#/components/example-component-snapshot"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/example-component-snapshot.json#/components/example-component-snapshot"
+      }
+    },
+    "example-story-snapshot": {
+      "id": "example-story-snapshot",
+      "name": "Button",
+      "description": "Primary UI component for user interaction",
+      "docgen": {
+        "$ref": "../services/core/docgen/example-story-snapshot.json#/components/example-story-snapshot"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/example-story-snapshot.json#/components/example-story-snapshot"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}
