@@ -39,8 +39,32 @@ Renovate is set to rebase whenever its branch falls behind `main`, which avoids 
 ## C. Manual
 
 - Locally, run `pnpm test:u` to update your own baselines. Run it again after switching branches.
-- Run the `update-snapshot` workflow (`workflow_dispatch`) on a branch to open a snapshot pull request for `linux/` only.
+- Run the `update-snapshot` workflow to commit new baselines straight to a pull request's branch. See [below](#the-update-snapshot-workflow).
 - Run the `pull-request` workflow (`workflow_dispatch`) with a `pr_number` to re-run verification for an existing pull request.
+
+### The update-snapshot workflow
+
+Start it in one of two ways:
+
+- Comment `/update-snapshot` on the pull request. Only an owner, member or collaborator of the repository can start it this way. The workflow reacts to the comment with a rocket when it starts.
+- Run it from the Actions tab (`workflow_dispatch`) with the pull request number.
+
+The workflow:
+
+1. renders the baselines on Ubuntu and Windows with Node `lts/*`, using the same `coverage:u` and `testcase:u` tasks as `verify:ci`,
+2. commits the changed `linux/` and `win32/` baselines to the pull request's branch in one `test: update snapshot` commit,
+3. comments on the pull request with the commit, or says that no snapshot changed or that the update failed.
+
+Review the new renders in the commit.
+The commit is pushed with `github.token`, which does not trigger workflows, so it does not start the `pull-request` checks. Push another commit to run them.
+
+The workflow refuses to run when:
+
+- the pull request comes from a fork. Its code would run in a workflow that can push to the repository. Update the baselines locally with `pnpm test:u` instead.
+- the pull request is closed.
+- the branch moves while the baselines render. Run it again.
+
+The render jobs run the pull request's code with a read-only token. Only the commit job can push, and it runs no code from the pull request: it applies the rendered patches and fails if they touch any file outside `__vis__/linux/` or `__vis__/win32/`.
 
 ## Pull requests that only change baselines
 
