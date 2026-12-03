@@ -14,8 +14,8 @@ The addon runs your stories in Vitest browser mode and compares an image of each
 
 | Package | Version |
 | --- | --- |
-| `storybook` | `^10.1.10` |
-| `@storybook/addon-vitest` | `^10.1.10` |
+| `storybook` | `^11.0.0` |
+| `@storybook/addon-vitest` | `^11.0.0` |
 | `vitest` | `^4` |
 | `@vitest/browser` | `^4` |
 
@@ -57,17 +57,20 @@ export default defineConfig({
 ```
 
 ```ts
-// vitest.setup.ts: apply the annotations and turn visual testing on
-import { setProjectAnnotations } from '@storybook/your-framework'
-import { vis, visAnnotations } from 'storybook-addon-vis/vitest-setup'
-import { beforeAll } from 'vitest'
-import * as projectAnnotations from './.storybook/preview.ts'
-
-const annotations = setProjectAnnotations([projectAnnotations, visAnnotations])
-
-beforeAll(annotations.beforeAll)
+// vitest.setup.ts: turn visual testing on
+import { vis } from 'storybook-addon-vis/vitest-setup'
 
 vis.setup()
+```
+
+```ts
+// .storybook/preview.ts: apply the annotations
+import type { Preview } from '@storybook/your-framework'
+import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+
+const preview: Preview = { ...visAnnotations }
+
+export default preview
 ```
 
 ```ts

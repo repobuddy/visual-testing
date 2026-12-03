@@ -16,7 +16,7 @@ Import from the entry points listed below, not from package internals. Documenta
 
 ## Packages
 
-- [storybook-addon-vis](https://www.npmjs.com/package/storybook-addon-vis): Storybook Vitest visual testing addon. Peer dependencies: @storybook/addon-vitest ^10.1.10, @vitest/browser ^4, storybook ^10.1.10, vitest ^4.
+- [storybook-addon-vis](https://www.npmjs.com/package/storybook-addon-vis): Storybook Vitest visual testing addon. Peer dependencies: @storybook/addon-vitest ^11.0.0, @vitest/browser ^4, storybook ^11.0.0, vitest ^4.
 
 ## Documentation
 

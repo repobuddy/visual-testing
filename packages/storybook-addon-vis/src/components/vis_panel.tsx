@@ -2,7 +2,7 @@ import { ImageCompare, type ImageCompareMode } from '@just-web/react-image-compa
 import { RefreshIcon } from '@storybook/icons'
 import React, { memo, useEffect, useState } from 'react'
 import { AddonPanel, Button, Placeholder, ScrollArea } from 'storybook/internal/components'
-import { styled } from 'storybook/theming'
+import { styled } from 'storybook/theming/emotion'
 import { SNAPSHOT_ROOT_DIR } from 'vitest-plugin-vis/client-api'
 import type { ImageSnapshotResults } from '../shared/events.ts'
 
@@ -59,7 +59,7 @@ export const VisPanel = memo(function VisPanel({ active, getSnapshotResults, onR
 										<SnapshotRow>
 											<span>{key}</span>
 											<Button
-												aria-label="Reload snapshot"
+												ariaLabel="Reload snapshot"
 												onClick={() => {
 													onRefresh()
 													getSnapshotResults().then(setSnapshotResults)
@@ -121,7 +121,7 @@ function SnapshotCompare({ baseline, result, diff }: SnapshotCompareProps) {
 						key={v}
 						size="small"
 						variant="ghost"
-						active={v === view}
+						ariaLabel={false}
 						aria-pressed={v === view}
 						onClick={() => {
 							setView(v)
@@ -154,10 +154,16 @@ const CompareContainer = styled.div({
 	padding: '0.5rem',
 })
 
-const ViewSwitcher = styled.div({
+// Storybook 11's Button has no `active` prop, and its ToggleButton is a switch (role="switch"), not a pressed
+// button. The views are a group of pressed buttons, so style the pressed one here.
+const ViewSwitcher = styled.div(({ theme }) => ({
 	display: 'flex',
 	gap: '0.25rem',
-})
+	'& [aria-pressed="true"]': {
+		background: `color-mix(in srgb, ${theme.barSelectedColor} 7%, transparent)`,
+		color: theme.barSelectedColor,
+	},
+}))
 
 const SnapshotRow = styled.div<{ failed?: boolean }>(
 	({ theme, failed }: { theme: any; failed?: boolean | undefined }) => ({

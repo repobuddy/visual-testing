@@ -21,7 +21,7 @@ const config: StorybookConfig = {
 	],
 	tags: {
 		internal: {
-			excludeFromSidebar: process.env.NODE_ENV === 'production',
+			hideFromSidebar: process.env.NODE_ENV === 'production',
 		},
 	},
 	framework: getAbsolutePath('@storybook/react-vite'),
