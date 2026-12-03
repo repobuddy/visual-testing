@@ -2,7 +2,6 @@ name: PR preview
 
 # Builds the site for each pull request and publishes it to gh-pages under pr-preview/pr-<N>/, marked noindex,
 # then comments the URL on the PR. The preview is removed when the PR closes. Fork and Dependabot PRs get none.
-# TODO before merging: move the ref from the branch to @v2 (or a SHA) once repobuddy/.github#107 is released.
 #
 # No paths filter on purpose: baseline-only PRs get a preview too.
 on:
@@ -14,7 +13,7 @@ permissions: {}
 
 jobs:
   preview:
-    uses: repobuddy/.github/.github/workflows/pnpm-pages-preview.yml@feat/pages-pr-preview
+    uses: repobuddy/.github/.github/workflows/pnpm-pages-preview.yml@v2
     permissions:
       # Pushes the preview to gh-pages.
       contents: write

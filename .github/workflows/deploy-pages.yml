@@ -2,7 +2,6 @@ name: Deploy to GitHub Pages
 
 # Publishes the site to the root of the gh-pages branch, which is the Pages source.
 # PR previews live under pr-preview/ on the same branch (see pr-preview.yml) and survive this deploy.
-# TODO before merging: move the ref from the branch to @v2 (or a SHA) once repobuddy/.github#107 is released.
 on:
   push:
     branches: [main]
@@ -12,7 +11,7 @@ permissions: {}
 
 jobs:
   deploy:
-    uses: repobuddy/.github/.github/workflows/pnpm-pages-deploy.yml@feat/pages-pr-preview
+    uses: repobuddy/.github/.github/workflows/pnpm-pages-deploy.yml@v2
     permissions:
       # Pushes to the gh-pages branch.
       contents: write
