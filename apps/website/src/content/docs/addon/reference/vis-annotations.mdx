@@ -32,6 +32,21 @@ In a Vitest browser run the hook:
    - the `tags` of the story,
    - and `meta.vis` of the running Vitest test.
 
+A later entry overrides an earlier one.
+So `meta.vis` of the Vitest test wins over the story tags and `parameters.snapshot`.
+
+`meta.vis` holds whatever `setAutoSnapshotOptions()` set on the test before the story ran, such as in a `beforeEach` of `vitest.setup.ts`.
+A reset there turns off every tagged story:
+
+```ts
+// vitest.setup.ts
+beforeEach(() => setAutoSnapshotOptions(false)) // overrides the `snapshot` tag of every story
+```
+
+The stories keep their `snapshot` tag and the tests pass, but no image is written or compared.
+Do not call `setAutoSnapshotOptions()` in a Vitest `beforeEach` unless you mean to override the tags.
+To change the options of one story, call it in the story's own `beforeEach` or `play`, which run after this hook.
+
 Outside a Vitest browser run, such as in the Storybook UI, the hook does nothing.
 
 ## Import paths

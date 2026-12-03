@@ -34,6 +34,8 @@ vis.setup({
 })
 ```
 
+With CSF Next, give the same `auto` object to `addonVis()` instead. See [CSF Next](/visual-testing/addon/guides/csf-next/#themes).
+
 This is the setup of the `themes` test case, with `@storybook/addon-themes` switching a `dark` class.
 See the [Themes example](/visual-testing/addon/examples/themes/).
 
@@ -89,6 +91,7 @@ vis.setup({
 ## Things to know
 
 - The theme hooks run in `afterEach`. They change the page after your story test ends, so a manual snapshot taken in `play` is not affected. To capture a manual snapshot per theme, configure Vitest to run the tests in each theme.
+- The page is not restored after the last theme, so the next story test starts in that theme. Reset the theme in the `beforeEach` of `.storybook/preview.ts`.
 - A manual snapshot gets the default key, which you can change with the `snapshotKey` option of `storybookVis()`.
 
 Reference: [`vis.setup`](/visual-testing/plugin/reference/setup/vis/) takes the same `auto` option as the plugin.

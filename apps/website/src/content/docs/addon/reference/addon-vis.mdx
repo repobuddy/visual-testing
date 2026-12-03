@@ -39,4 +39,10 @@ The options are those of [`vis.setup`](/visual-testing/plugin/reference/setup/vi
 
 It also registers `toMatchImageSnapshot` on `expect` when the module loads, so the matcher exists in Storybook dev mode.
 
-See the [CSF Next guide](/visual-testing/addon/guides/csf-next/).
+## Things to know
+
+- Storybook runs the `afterEach` hooks of the preview addons in reverse order of `addons`. List `addonVis()` before an addon whose `afterEach` must see the page before the themes change it, such as `addonA11y()`.
+- The last theme stays applied after the snapshot. See [Themes](/visual-testing/addon/guides/themes/#things-to-know).
+- Use `addonVis()` or [`vis.setup()`](/visual-testing/plugin/reference/setup/vis/) in a Vitest setup file, not both. Each registers its own `afterEach`, so a story gets the images of both, for example an extra image with the key `auto`.
+
+The [CSF Next guide](/visual-testing/addon/guides/csf-next/#themes) shows a themes setup that handles these.

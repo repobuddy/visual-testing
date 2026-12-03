@@ -48,7 +48,7 @@ export default definePreview({
 The `sb-csf-next` test case uses exactly this: `addonVis()` in `definePreview()` and no `setupFiles`.
 See the [CSF Next example](/visual-testing/addon/examples/sb-csf-next/) and its [published Storybook](/visual-testing/examples/sb-csf-next/storybook/).
 
-`addonVis` takes the same options as `vis.setup`, so `auto` can also be a function or an object of [themes](/visual-testing/addon/guides/themes/).
+`addonVis` takes the same options as `vis.setup`, so `auto` can also be a function or an object of themes. See [Themes](#themes) below.
 See [`addonVis`](/visual-testing/addon/reference/addon-vis/).
 
 ## Opt in and out per story
@@ -64,6 +64,48 @@ export const Primary = meta.story({
 	args: { primary: true, label: 'Button' },
 })
 ```
+
+## Themes
+
+Configure the themes once in `addonVis()` and let the `snapshot` tag pick the stories:
+
+```tsx
+// .storybook/preview.tsx
+import addonA11y from '@storybook/addon-a11y'
+import { definePreview } from '@storybook/your-framework/node'
+import addonVis from 'storybook-addon-vis'
+
+export default definePreview({
+	addons: [
+		// Before addonA11y(): the a11y check then runs before the themes change the page.
+		addonVis({
+			auto: {
+				light() {
+					document.documentElement.classList.remove('dark')
+				},
+				dark() {
+					document.documentElement.classList.add('dark')
+				},
+			},
+		}),
+		addonA11y(),
+	],
+	// The last theme stays applied after a story test. Reset it before the next one.
+	beforeEach() {
+		document.documentElement.classList.remove('dark')
+	},
+})
+```
+
+Leave `auto` as an object, not `true`, so no story gets the `snapshot` tag by default.
+Add `tags: ['snapshot']` to the stories, or to the meta, that take snapshots.
+
+Keep the Vitest setup file free of `vis.setup()` and of `setAutoSnapshotOptions()` in `beforeEach`.
+The first adds a second set of images.
+The second overrides the `snapshot` tag of every story, as [`visAnnotations`](/visual-testing/addon/reference/vis-annotations/#what-it-does) describes.
+Why the order of `addons` matters is described in [`addonVis`](/visual-testing/addon/reference/addon-vis/#things-to-know).
+
+The theme functions, and how to skip one for a story, are described in [Themes](/visual-testing/addon/guides/themes/).
 
 ## Snapshot stories added by story.test()
 
@@ -82,6 +124,41 @@ Snap.test('variant one', async ({ canvas }) => {
 
 The `StoryTest.stories.ts` file of `sb-csf-next` holds this case.
 Its comment records the rule: the snapshots land under `<story>/`, not `<story>--/` ([issue 847](https://github.com/repobuddy/visual-testing/issues/847)).
+
+Each child test inherits the tags of its story, so each one takes its own snapshot.
+The story above writes `snap/base-story-<key>.png` for the story itself and `snap/variant-one-<key>.png` for the child test.
+A story with five child tests writes six images per theme.
+
+### Snapshot the story only
+
+Storybook adds the `test-fn` tag to every child test.
+To snapshot only the story, skip the themes for it:
+
+```tsx
+addonVis({
+	auto: {
+		light({ tags }) {
+			if (tags.includes('test-fn') && !tags.includes('snapshot:test')) return false
+			document.documentElement.classList.remove('dark')
+		},
+		dark({ tags }) {
+			if (tags.includes('test-fn') && !tags.includes('snapshot:test')) return false
+			document.documentElement.classList.add('dark')
+		},
+	},
+})
+```
+
+A child test that still needs its own snapshot adds the `snapshot:test` tag:
+
+```ts
+Snap.test('marks the selected button', { tags: ['snapshot:test'] }, async ({ canvas }) => {
+	// ...
+})
+```
+
+`snapshot:test` is a name of your own, not a tag of the addon. Any tag name works.
+The addon cannot add `!snapshot` to child tests itself: Storybook applies a story's tags to its child tests after every default ([storybookjs/storybook#37790](https://github.com/storybookjs/storybook/issues/37790)).
 
 ## Mixing CSF 3 and CSF Next
 
