@@ -20,6 +20,21 @@ allowBuilds:
 overrides:
   # deepmerge-ts <8 is vulnerable; @wdio/config still asks for ^7.
   'deepmerge-ts@<8': '^8'
+  # readdir-glob 3 pulls minimatch 10 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4).
+  # 4.0.0 ships the same code on minimatch ^11. Remove once archiver (via webdriverio)
+  # depends on readdir-glob ^4; archiver 8.0.0, the latest on 2026-12-03, still asks for ^3.
+  'archiver>readdir-glob@3': '^4.0.0'
+  # The next two patch webdriverio 9, the version @vitest/browser-webdriverio 4 still drives
+  # (webdriverio 10 removed switchFrame, which it calls). Remove both once the repo moves to
+  # vitest 5 and webdriverio 10, which already depend on the fixed versions.
+  # @wdio/config 9 asks for glob ^10 (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c; fixed in 14.0.6,
+  # which also moves it to minimatch 11). It only calls sync(), which glob 14 keeps.
+  '@wdio/config>glob@10': '^14.0.6'
+  # @wdio/utils 9 asks for @puppeteer/browsers ^2, which pulls extract-zip 2.0.1
+  # (GHSA-jmr9-qjv8-65gv, GHSA-7pqw-9j4j-h8q3, no fixed release) and basic-ftp 5
+  # (GHSA-c475-qrg2-pj4r, GHSA-r4jh-29pc-gfqr, GHSA-5pm8-86m8-9m6r). Version 3 drops both and
+  # keeps the install/Cache/detectBrowserPlatform/getDownloadUrl API @wdio/utils calls.
+  '@wdio/utils>@puppeteer/browsers@2': '^3.3.1'
 
 catalog:
   '@repobuddy/vitest': ^3.0.0
