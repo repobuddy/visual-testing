@@ -47,12 +47,13 @@ Renovate is set to rebase whenever its branch falls behind `main`, which avoids 
 Start it in one of two ways:
 
 - Comment `/update-snapshot` on the pull request. Only an owner, member or collaborator of the repository can start it this way. The workflow reacts to the comment with a rocket when it starts.
-- Run it from the Actions tab (`workflow_dispatch`) with the pull request number.
+- Run it from the Actions tab (`workflow_dispatch`) with the pull request number, from any branch.
 
-The workflow:
+Either way, the run only checks the pull request and starts the workflow again on the pull request's branch.
+That second run, listed under the branch in the Actions tab:
 
 1. renders the baselines on Ubuntu and Windows with Node `lts/*`, using the same `coverage:u` and `testcase:u` tasks as `verify:ci`,
-2. commits the changed `linux/` and `win32/` baselines to the pull request's branch in one `test: update snapshot` commit,
+2. commits the changed `linux/` and `win32/` baselines to the branch in one `test: update snapshot` commit,
 3. comments on the pull request with the commit, or says that no snapshot changed or that the update failed.
 
 Review the new renders in the commit.
@@ -62,12 +63,11 @@ The workflow refuses to run when:
 
 - the pull request comes from a fork. Its code would run in a workflow that can push to the repository. Update the baselines locally with `pnpm test:u` instead.
 - the pull request is closed.
+- the branch does not have this version of `update-snapshot.yml`, because the run on the branch uses the branch's copy. Update the branch from `main`.
 - the branch moves while the baselines render. Run it again.
 
-The render jobs run the pull request's code with a read-only token and without a dependency or browser cache.
-The workflow runs in the context of `main`, so a cache it saved would be restored by the runs of `main`.
-Only the commit job can push, and it never checks out the pull request.
-It applies the rendered patches to the head commit's tree, and fails if they touch any file outside `__vis__/linux/` or `__vis__/win32/`.
+The render runs on the pull request's branch, not on `main`, so it uses that branch's caches and cannot write to the caches of `main`.
+The render jobs have a read-only token. Only the commit job can push, and it fails if the patches touch any file outside `__vis__/linux/` or `__vis__/win32/`.
 
 ## Pull requests that only change baselines
 

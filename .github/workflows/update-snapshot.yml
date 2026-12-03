@@ -4,11 +4,12 @@ name: update-snapshot
 #
 # Security:
 # - Only an owner, member or collaborator can start it from a comment.
-# - Pull requests from forks are refused: their code must not run in a job that holds a write token.
-# - The render job runs the pull request's code with a read-only token and no cache. This workflow runs in the context
-#   of the default branch, so a cache it saved would be restored by the default branch's runs.
-# - Only the commit job can push. It never checks out the pull request: it applies the rendered patch to the head
-#   commit's tree in a temporary index, and refuses any path outside `__vis__/<platform>/`.
+# - Pull requests from forks are refused: their code must not run in a workflow that can push.
+# - A comment, or a manual run on another branch, runs no pull request code. It only starts this workflow again on the
+#   pull request's branch (`route`). The render then runs in that branch's context, so it cannot poison the caches of
+#   the default branch, and it runs the workflow file from that branch, which its author can already change.
+# - The render jobs have a read-only token. Only the commit job can push, and it refuses any patch that touches a file
+#   outside `__vis__/<platform>/`.
 on:
   issue_comment:
     types: [created]
@@ -21,9 +22,9 @@ on:
 permissions:
   contents: read
 # No concurrency group: every comment on a pull request starts this workflow, so a group would let an unrelated comment
-# cancel a queued update. Two updates at once are safe: the commit job refuses to push when the branch has moved.
+# cancel a queued update. Two updates at once are safe: the second push is rejected because the branch has moved.
 jobs:
-  resolve:
+  route:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.issue.pull_request &&
@@ -31,43 +32,57 @@ jobs:
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: read
       pull-requests: write
     outputs:
+      run_here: ${{ steps.pr.outputs.run_here }}
       pr_number: ${{ steps.pr.outputs.number }}
-      head_ref: ${{ steps.pr.outputs.head_ref }}
-      head_sha: ${{ steps.pr.outputs.head_sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.issue.number || inputs.pr_number }}
     steps:
       - name: Acknowledge the comment
         if: github.event_name == 'issue_comment'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: gh api "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" -f content=rocket --silent
       - name: Read the pull request
         id: pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.issue.number || inputs.pr_number }}
         run: |
           pr=$(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER")
           state=$(jq -r .state <<<"$pr")
           head_repo=$(jq -r '.head.repo.full_name // ""' <<<"$pr")
+          head_ref=$(jq -r .head.ref <<<"$pr")
           if [[ "$state" != "open" ]]; then
             echo "::error title=Pull request is not open::#$PR_NUMBER is $state."
             exit 1
           fi
           if [[ "$head_repo" != "${{ github.repository }}" ]]; then
-            echo "::error title=Fork pull request::#$PR_NUMBER comes from $head_repo. Snapshots of fork pull requests are not updated, because their code would run next to a write token. Update them locally with pnpm test:u."
+            echo "::error title=Fork pull request::#$PR_NUMBER comes from $head_repo. Snapshots of fork pull requests are not updated, because their code would run in a workflow that can push. Update them locally with pnpm test:u."
             exit 1
           fi
-          {
-            echo "number=$PR_NUMBER"
-            echo "head_ref=$(jq -r .head.ref <<<"$pr")"
-            echo "head_sha=$(jq -r .head.sha <<<"$pr")"
-          } >> "$GITHUB_OUTPUT"
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "$GITHUB_REF" == "refs/heads/$head_ref" ]]; then
+            echo "run_here=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "head_ref=$head_ref" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Start the update on the pull request's branch
+        if: steps.pr.outputs.run_here != 'true'
+        env:
+          HEAD_REF: ${{ steps.pr.outputs.head_ref }}
+        run: |
+          if ! gh workflow run update-snapshot.yml --repo "${{ github.repository }}" --ref "$HEAD_REF" -f pr_number="$PR_NUMBER"; then
+            echo "::error title=Cannot start the update on $HEAD_REF::The branch needs this version of update-snapshot.yml. Update it from main and try again."
+            exit 1
+          fi
+          echo "Started the update on $HEAD_REF: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/update-snapshot.yml?query=branch%3A$HEAD_REF"
+      - name: Report the failure
+        if: failure() && github.event_name == 'issue_comment'
+        run: gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "The snapshot update could not start. See [the run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
 
   render:
-    needs: resolve
+    needs: route
+    if: needs.route.outputs.run_here == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -86,19 +101,18 @@ jobs:
         run: git config --system core.longpaths true
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.resolve.outputs.head_sha }}
           persist-credentials: false
-      # No dependency or browser cache: see the security note at the top.
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
+          cache: pnpm
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Install playwright browsers
-        run: pnpm exec playwright install --with-deps chromium
+        uses: repobuddy/.github/.github/actions/setup-playwright@v2
 
       # The same update tasks pull-request.yml runs in verify:ci, without the checks that do not render.
       - name: Update snapshots
@@ -140,58 +154,50 @@ jobs:
             */*/__vis__/**/__results__
 
   commit:
-    needs: [resolve, render]
+    needs: [route, render]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     outputs:
       commit_sha: ${{ steps.push.outputs.sha }}
     steps:
-      # The default branch, not the pull request: the pull request's files are never written to disk here.
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: snapshot-patch-*
           path: ${{ runner.temp }}/patches
           merge-multiple: true
-      - name: Commit the snapshot patches onto the head commit
-        id: push
-        env:
-          HEAD_REF: ${{ needs.resolve.outputs.head_ref }}
-          HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
+      - name: Apply the snapshot patches
         run: |
           shopt -s nullglob
-          patches=("$RUNNER_TEMP"/patches/*.patch)
-          if (( ${#patches[@]} == 0 )); then
-            echo "No snapshot changed."
-            exit 0
-          fi
-          git fetch --no-tags --depth=1 origin "$HEAD_SHA"
-          export GIT_INDEX_FILE="$RUNNER_TEMP/snapshot-index"
-          git read-tree "$HEAD_SHA"
-          for p in "${patches[@]}"; do
-            git apply --cached --binary "$p"
+          for p in "$RUNNER_TEMP"/patches/*.patch; do
+            git apply --index --binary "$p"
           done
-          # Only baselines may change: the patches come from a job that ran the pull request's code.
-          outside=$(git diff-index --cached --name-only "$HEAD_SHA" | grep -Ev '^[^/]+/[^/]+/__vis__/(linux|win32)/' || true)
+          outside=$(git diff --cached --name-only | grep -Ev '^[^/]+/[^/]+/__vis__/(linux|win32)/' || true)
           if [[ -n "$outside" ]]; then
             echo "::error title=Patch touches other files::$outside"
             exit 1
           fi
-          tree=$(git write-tree)
-          commit=$(GIT_AUTHOR_NAME='github-actions[bot]' GIT_AUTHOR_EMAIL='github-actions[bot]@users.noreply.github.com' \
-            GIT_COMMITTER_NAME='github-actions[bot]' GIT_COMMITTER_EMAIL='github-actions[bot]@users.noreply.github.com' \
-            git commit-tree "$tree" -p "$HEAD_SHA" -m 'test: update snapshot')
-          # The commit's parent is the head the snapshots rendered from, so the push is rejected if the branch has moved.
-          if ! git push origin "$commit:refs/heads/$HEAD_REF"; then
+      - name: Commit and push
+        id: push
+        run: |
+          if git diff --cached --quiet; then
+            echo "No snapshot changed."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git commit -m 'test: update snapshot'
+          # The commit's parent is the commit the snapshots rendered from, so the push is rejected if the branch has moved.
+          if ! git push origin "HEAD:$GITHUB_REF"; then
             echo "::error title=Branch moved::The branch changed while the snapshots rendered. Run the update again."
             exit 1
           fi
-          echo "sha=$commit" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   report:
-    needs: [resolve, render, commit]
-    if: always() && needs.resolve.result == 'success'
+    needs: [route, render, commit]
+    if: always() && needs.route.outputs.run_here == 'true'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -199,7 +205,7 @@ jobs:
       - name: Comment on the pull request
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+          PR_NUMBER: ${{ needs.route.outputs.pr_number }}
           COMMIT_RESULT: ${{ needs.commit.result }}
           COMMIT_SHA: ${{ needs.commit.outputs.commit_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
