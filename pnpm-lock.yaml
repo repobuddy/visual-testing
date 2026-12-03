@@ -354,7 +354,7 @@ importers:
     devDependencies:
       '@repobuddy/storybook':
         specifier: ^2.33.4
-        version: 2.34.1(1116e25e8cbfdec006db6d24538f1808)
+        version: 2.34.1(bc4d951035a641efd0b8750fd18c4403)
       '@storybook-community/storybook-dark-mode':
         specifier: ^7.1.3
         version: 7.1.4(@storybook/addon-docs@10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
@@ -425,8 +425,8 @@ importers:
         specifier: ^10.5.10
         version: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
       storybook-addon-tag-badges:
-        specifier: ^4.0.0
-        version: 4.0.1(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
+        specifier: ^3.1.0
+        version: 3.1.0(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
@@ -487,7 +487,7 @@ importers:
     devDependencies:
       '@repobuddy/storybook':
         specifier: ^2.33.4
-        version: 2.34.1(1116e25e8cbfdec006db6d24538f1808)
+        version: 2.34.1(bc4d951035a641efd0b8750fd18c4403)
       '@repobuddy/typescript':
         specifier: ^2.2.2
         version: 2.4.0(clibuilder@12.4.1(js-yaml@4.3.2))
@@ -555,8 +555,8 @@ importers:
         specifier: ^10.5.10
         version: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
       storybook-addon-tag-badges:
-        specifier: ^4.0.0
-        version: 4.0.1(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
+        specifier: ^3.1.0
+        version: 3.1.0(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
@@ -5773,11 +5773,11 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  storybook-addon-tag-badges@4.0.1:
-    resolution: {integrity: sha512-TSb9KRcaXaohJdopvlZvRFJtHdRCmHkJDnNDYeHgK3WaJRqs4ERHW6AgJbALjLPmxQwZ8jqE0ZscGb/kpJs7WQ==}
-    engines: {node: '>=22.19.1'}
+  storybook-addon-tag-badges@3.1.0:
+    resolution: {integrity: sha512-sVWVyUT8woEmSKDsePJtSFCP9RFojrmsibD11dL0/+pkn7HrkhaJC96uz3mnqt78OuO7qflFMLF1Bqg3JwnrJA==}
+    engines: {node: '>=20'}
     peerDependencies:
-      storybook: ^11.0.0-beta.3
+      storybook: ^10.0.0
 
   storybook@10.6.9:
     resolution: {integrity: sha512-oHrKKrDqpvIgwo8631SlHR/20pSOKStm5PQ+SxXXjSanE+xnQwu0az+n7GaBCpNKOOzrgfiA+ML+o2TcwLAQ9g==}
@@ -8042,7 +8042,7 @@ snapshots:
     dependencies:
       '@biomejs/biome': 2.6.9
 
-  '@repobuddy/storybook@2.34.1(1116e25e8cbfdec006db6d24538f1808)':
+  '@repobuddy/storybook@2.34.1(bc4d951035a641efd0b8750fd18c4403)':
     dependencies:
       '@just-web/css': 0.9.1(typescript@6.0.3)
       '@repobuddy/test': 1.1.3(typescript@6.0.3)
@@ -8058,7 +8058,7 @@ snapshots:
       '@types/react': 19.3.3
       react: 19.3.1
       storybook: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
-      storybook-addon-tag-badges: 4.0.1(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
+      storybook-addon-tag-badges: 3.1.0(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
     transitivePeerDependencies:
       - typescript
 
@@ -11244,7 +11244,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook-addon-tag-badges@4.0.1(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)):
+  storybook-addon-tag-badges@3.1.0(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)):
     dependencies:
       memoizerific: 1.11.3
       storybook: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
