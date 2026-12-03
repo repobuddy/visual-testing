@@ -16,7 +16,7 @@ addons.register(NAME, (api) => {
 		addons.add(VIS_PANEL_ID, {
 			type: types.PANEL,
 			title: 'Vis',
-			match: ({ tabId, viewMode }) => !tabId && viewMode === 'story',
+			match: ({ viewMode }) => viewMode === 'story',
 			render({ active }) {
 				if (!active) return null
 				const storyData = api.getCurrentStoryData()

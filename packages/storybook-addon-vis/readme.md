@@ -66,16 +66,19 @@ export default defineConfig({
 
 ```ts
 // .storybook/vitest.setup.ts
-import { setProjectAnnotations } from '@storybook/react-vite'
-import { vis, visAnnotations } from 'storybook-addon-vis/vitest-setup'
-import { beforeAll } from 'vitest'
-import * as projectAnnotations from './preview.tsx'
-
-const annotations = setProjectAnnotations([visAnnotations, projectAnnotations])
-
-beforeAll(annotations.beforeAll)
+import { vis } from 'storybook-addon-vis/vitest-setup'
 
 vis.setup()
+```
+
+```ts
+// .storybook/preview.ts
+import type { Preview } from '@storybook/react-vite'
+import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+
+const preview: Preview = { ...visAnnotations }
+
+export default preview
 ```
 
 ```ts
@@ -121,16 +124,17 @@ This is the `MatchingElement` story of `src/client/expect/to_match_image_snapsho
 
 | `storybook-addon-vis` | Storybook | Vitest | Source |
 | --------------------- | --------- | ------ | ------ |
-| 4.x | `^10.1.10` (also `@storybook/addon-vitest` `^10.1.10`) | `^4` (also `@vitest/browser` `^4`) | `peerDependencies` in `package.json` |
+| 5.x | `^11.0.0` (also `@storybook/addon-vitest` `^11.0.0`) | `^4` (also `@vitest/browser` `^4`) | `peerDependencies` in `package.json` |
+| 4.x | `^10.1.10` (also `@storybook/addon-vitest` `^10.1.10`) | `^4` (also `@vitest/browser` `^4`) | `peerDependencies` of 4.8.0 |
 | 3.x | 10 | not derivable (3.0.0 depends on `vitest-plugin-vis` 4.0.0, which updated to Vitest 4) | `CHANGELOG.md` 3.0.0 |
 | 2.x | 9 | not derivable | `CHANGELOG.md` 2.0.0 ("Supports Storybook 9.0.0") |
 | 1.x | 8 | not derivable | previous version of this readme ("For Storybook 8, please use 1.x"), not stated in `CHANGELOG.md` |
 
 The minimum Storybook patch version of 1.x to 3.x is not derivable.
 
-With **Storybook 10.3+**, `@storybook/addon-vitest` often applies project annotations for you.
-If you are not on CSF Next, you may need to move `visAnnotations` from `setProjectAnnotations([...])` in `vitest.setup.ts` to `.storybook/preview.ts`.
-See [Storybook 10.3+ and Vitest project annotations][docs_setup_10_3].
+With **Storybook 11**, `@storybook/addon-vitest` applies project annotations itself and throws if a Vitest setup file calls `setProjectAnnotations()`.
+Merge `visAnnotations` in `.storybook/preview.ts` and keep only `vis.setup()` in the setup file.
+See [Storybook 11 and Vitest project annotations][docs_setup_11].
 
 ## Documentation
 
@@ -160,7 +164,7 @@ The site-wide copy is at <https://repobuddy.github.io/visual-testing/llms.txt>.
 [docs_migrate_1]: https://repobuddy.github.io/visual-testing/releases/migrate-to-1/
 [docs_migrate_3]: https://repobuddy.github.io/visual-testing/releases/migrate-to-3/
 [docs_setup]: https://repobuddy.github.io/visual-testing/addon/configuration/
-[docs_setup_10_3]: https://repobuddy.github.io/visual-testing/addon/configuration/#storybook-103-and-vitest-project-annotations
+[docs_setup_11]: https://repobuddy.github.io/visual-testing/addon/configuration/#storybook-11-and-vitest-project-annotations
 [docs_troubleshooting]: https://repobuddy.github.io/visual-testing/addon/troubleshooting/
 [downloads_image]: https://img.shields.io/npm/dm/storybook-addon-vis.svg?style=flat
 [github_action_url]: https://github.com/repobuddy/visual-testing/actions/workflows/release.yml

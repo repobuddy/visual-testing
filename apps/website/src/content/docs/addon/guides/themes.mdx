@@ -19,12 +19,8 @@ Its function switches the page to that theme.
 After each story test, the addon runs every function in turn and takes a snapshot after each.
 
 ```ts
-// vitest.setup.ts
-import { setProjectAnnotations } from '@storybook/react-vite'
-import { vis, visAnnotations } from 'storybook-addon-vis/vitest-setup'
-import * as projectAnnotations from './.storybook/preview.ts'
-
-setProjectAnnotations([visAnnotations, projectAnnotations])
+// .storybook/vitest.setup.ts
+import { vis } from 'storybook-addon-vis/vitest-setup'
 
 vis.setup({
 	auto: {

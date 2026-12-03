@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { themes } from 'storybook/theming'
 
 import '../src/tailwind.css'
+import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
 
 const cleanup = () => {
 	const existing = globalThis.document.querySelector('style[data-theme-css]')
@@ -39,6 +40,8 @@ const addStyleSheetDecorator = (storyFn: any) => {
 
 /** @type { import('@storybook/react-vite').Preview } */
 const preview: Preview = {
+	// Merged here so Storybook's Vitest addon picks it up: no `setProjectAnnotations()` in `vitest.setup.ts`.
+	...visAnnotations,
 	decorators: [
 		withThemeByClassName({
 			defaultTheme: 'dark',

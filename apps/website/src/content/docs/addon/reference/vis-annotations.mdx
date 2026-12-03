@@ -6,17 +6,18 @@ sidebar:
 ---
 
 `visAnnotations` is an object of Storybook project annotations.
-Merge it into `setProjectAnnotations()` in `vitest.setup.ts`, or spread it into `.storybook/preview.ts`.
-See [Configuration](/visual-testing/addon/configuration/#storybook-103-and-vitest-project-annotations) for both ways.
+Spread it into `.storybook/preview.ts`.
+Storybook 11 applies the preview itself, and throws if a Vitest setup file calls `setProjectAnnotations()`.
+See [Configuration](/visual-testing/addon/configuration/#storybook-11-and-vitest-project-annotations).
 
 ```ts
-// vitest.setup.ts
-import { setProjectAnnotations } from '@storybook/your-framework'
-import { vis, visAnnotations } from 'storybook-addon-vis/vitest-setup'
-import * as projectAnnotations from './.storybook/preview.ts'
+// .storybook/preview.ts
+import type { Preview } from '@storybook/your-framework'
+import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
 
-setProjectAnnotations([projectAnnotations, visAnnotations])
-vis.setup()
+const preview: Preview = { ...visAnnotations }
+
+export default preview
 ```
 
 ## What it does

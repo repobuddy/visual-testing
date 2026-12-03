@@ -164,13 +164,29 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
+  # Builds the website and every Storybook it bundles, without deploying. verify does not build Storybook, and the
+  # preview job (pr-preview.yml) is not required, so this is what stops a Storybook-breaking change from merging.
+  build-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs.pr_number) || github.ref }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run build --filter=website
+
   all-checks:
-    needs: [verify]
+    needs: [verify, build-site]
     runs-on: ubuntu-latest
     if: always()
     steps:
       - name: All checks passed
         run: |
-          if [[ "${{ needs.verify.result }}" != "success" ]]; then
+          if [[ "${{ needs.verify.result }}" != "success" || "${{ needs.build-site.result }}" != "success" ]]; then
             exit 1
           fi

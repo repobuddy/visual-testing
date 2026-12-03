@@ -1,0 +1,61 @@
+---
+title: "Migrating to 5.0"
+description: "storybook-addon-vis 5.0 requires Storybook 11 and moves visAnnotations into the Storybook preview."
+sidebar:
+  order: 0
+---
+
+[storybook-addon-vis](https://www.npmjs.com/package/storybook-addon-vis) 5.0.0 requires Storybook 11.
+It lists `storybook` and `@storybook/addon-vitest` `^11.0.0` and `vitest` `^4` as peer dependencies.
+For Storybook 10, use 4.x.
+
+Storybook 11's `@storybook/addon-vitest` applies the project annotations itself, from `.storybook/preview` and the previews of the addons in `.storybook/main`.
+It throws `SB_ADDON_VITEST_0002` (`ProjectAnnotationsAlreadyAppliedError`) if a Vitest setup file calls `setProjectAnnotations()`.
+See the [Storybook migration note](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#vitest-addon-setprojectannotations-must-not-be-called-in-setup-files).
+
+To migrate:
+
+1. Upgrade `storybook`, `@storybook/addon-vitest` and your Storybook framework package to `^11.0.0`.
+2. Spread `visAnnotations` into `.storybook/preview.ts`. With CSF Next, `addonVis()` already carries it.
+3. In the Vitest setup file, remove `setProjectAnnotations()`, `beforeAll(annotations.beforeAll)` and addon preview imports such as `@storybook/addon-a11y/preview`.
+4. Keep `vis.setup()`.
+
+Before:
+
+```ts
+// .storybook/vitest.setup.ts
+import { setProjectAnnotations } from '@storybook/react-vite'
+import { vis, visAnnotations } from 'storybook-addon-vis/vitest-setup'
+import { beforeAll } from 'vitest'
+import * as projectAnnotations from './preview.ts'
+
+const annotations = setProjectAnnotations([projectAnnotations, visAnnotations])
+
+beforeAll(annotations.beforeAll)
+
+vis.setup()
+```
+
+After:
+
+```ts
+// .storybook/preview.ts
+import type { Preview } from '@storybook/react-vite'
+import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+
+const preview: Preview = {
+	...visAnnotations,
+	tags: ['snapshot'],
+}
+
+export default preview
+```
+
+```ts
+// .storybook/vitest.setup.ts
+import { vis } from 'storybook-addon-vis/vitest-setup'
+
+vis.setup()
+```
+
+See [Storybook 11 and Vitest project annotations](/visual-testing/addon/configuration/#storybook-11-and-vitest-project-annotations) for details.
