@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
-import { convert, ThemeProvider, themes } from 'storybook/theming'
+import { convert, ThemeProvider, themes } from 'storybook/theming/emotion'
 import type { ImageSnapshotResults } from '../shared/events.ts'
 import { VisPanel } from './vis_panel.tsx'
 

@@ -8,7 +8,7 @@ sidebar:
 To setup [storybook-addon-vis](https://www.npmjs.com/package/storybook-addon-vis), you need to do the following:
 
 - Add the `storybookVis` plugin in [Vitest](https://vitest.dev) along with the `storybookTest` plugin.
-- Configure visual testing in `vitest.setup.ts` and/or `.storybook/preview.ts` (see [Storybook 10.3+ and Vitest project annotations](#storybook-103-and-vitest-project-annotations); with CSF Next, prefer preview-only setup as in the [CSF Next guide](/visual-testing/addon/guides/csf-next/)).
+- Merge `visAnnotations` in `.storybook/preview.ts` and enable visual testing in `vitest.setup.ts` (see [Storybook 11 and Vitest project annotations](#storybook-11-and-vitest-project-annotations); with CSF Next, see the [CSF Next guide](/visual-testing/addon/guides/csf-next/)).
 - Add [storybook-addon-vis](https://www.npmjs.com/package/storybook-addon-vis) addon to your [Storybook](https://storybook.js.org) configuration in `.storybook/main.ts`.
 - Ignore snapshot folders in your `.gitignore` file.
 
@@ -55,39 +55,28 @@ export default defineConfig({
 	],
 	test: {
 		browser: { ... }, // your Vitest Browser Mode configuration
-		setupFiles: ['./vitest.setup.ts'], // ADD THIS
+		setupFiles: ['./.storybook/vitest.setup.ts'], // ADD THIS
 	}
 })
 ```
 
 ```ts
-// vitest.setup.ts
-import { setProjectAnnotations } from '@storybook/your-framework'
-import { vis, visAnnotations } from 'storybook-addon-vis/vitest-setup'
-import { beforeAll } from 'vitest'
-import * as projectAnnotations from './.storybook/preview.ts'
-
-const annotations = setProjectAnnotations([
-	projectAnnotations,
-	visAnnotations
-])
-
-beforeAll(annotations.beforeAll)
+// .storybook/vitest.setup.ts
+import { vis } from 'storybook-addon-vis/vitest-setup'
 
 // ADD THIS to enable visual testing
 vis.setup()
 ```
 
-## Storybook 10.3+ and Vitest project annotations
+The project annotations go in `.storybook/preview.ts`. See the next section.
 
-From **Storybook 10.3** onward, [`@storybook/addon-vitest`](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) adds a setup file to your Vitest project that calls `setProjectAnnotations(getProjectAnnotations())`. `getProjectAnnotations()` returns the annotations of your `.storybook/preview.ts`, so you do not need a hand-maintained `vitest.setup.ts` for them.
+## Storybook 11 and Vitest project annotations
 
-The addon skips this step when a setup file in your Storybook config folder (`.storybook`) contains the text `setProjectAnnotations`. It prints an info message when it does.
+[`@storybook/addon-vitest`](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) 11 applies the project annotations of your Vitest project itself. It reads `.storybook/preview` and the previews of the addons registered in `.storybook/main`.
 
-With the `visAnnotations` from `storybook-addon-vis/vitest-setup`, you have two ways to set up visual testing:
+Because of that, a Vitest setup file must not call `setProjectAnnotations()`. Storybook 11 throws `SB_ADDON_VITEST_0002` (`ProjectAnnotationsAlreadyAppliedError`) when it does. See the [Storybook migration note](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#vitest-addon-setprojectannotations-must-not-be-called-in-setup-files).
 
-1. **Preview:** merge `visAnnotations` into `.storybook/preview.ts`, as shown below. Keep only `vis.setup()` in `vitest.setup.ts`.
-2. **Vitest setup:** merge `visAnnotations` in `setProjectAnnotations([...])` in `vitest.setup.ts`, as in [Basic Setup](#basic-setup). Because that file calls `setProjectAnnotations`, Storybook does not provision the preview annotations for you.
+So merge `visAnnotations` from `storybook-addon-vis/vitest-setup` into `.storybook/preview.ts`, and keep only `vis.setup()` in the Vitest setup file. Do not call `beforeAll(annotations.beforeAll)` or import addon previews such as `@storybook/addon-a11y/preview` there. Register those addons in `.storybook/main.ts` instead.
 
 If you use CSF Next, use `definePreview({ addons: [addonVis({ auto: true })] })` instead. It carries `visAnnotations` already. See the [CSF Next guide](/visual-testing/addon/guides/csf-next/).
 
@@ -104,16 +93,11 @@ const preview: Preview = {
 export default preview
 ```
 
-```ts
-// .storybook/vitest.setup.ts
-import { vis } from 'storybook-addon-vis/vitest-setup'
+The [testcase `sb-csf-3`](https://github.com/repobuddy/visual-testing/tree/main/testcases/sb-csf-3) uses exactly this setup.
 
-vis.setup()
-```
+If you upgrade from storybook-addon-vis 4, see [Migrating to 5.0](/visual-testing/releases/migrate-to-5/).
 
-The [testcase `sb-csf-3`](https://github.com/repobuddy/visual-testing/tree/main/testcases/sb-csf-3) uses exactly this setup. The other testcases, for example [`sb-csf-mix`](https://github.com/repobuddy/visual-testing/tree/main/testcases/sb-csf-mix), use the Vitest setup way.
-
-You still need the `storybookVis()` Vitest plugin in both ways.
+You still need the `storybookVis()` Vitest plugin.
 
 For [Storybook](https://storybook.js.org), you need to add the addon to your `.storybook/main.ts`:
 ```ts

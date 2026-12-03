@@ -85,5 +85,5 @@ Its comment records the rule: the snapshots land under `<story>/`, not `<story>-
 
 ## Mixing CSF 3 and CSF Next
 
-The `sb-csf-mix` test case sets up in `vitest.setup.tsx` with `setProjectAnnotations([..., visAnnotations, ...])`, and the `sb-csf-3` test case merges `visAnnotations` into the preview.
-Both are described in [Configuration](/visual-testing/addon/configuration/#storybook-103-and-vitest-project-annotations).
+Storybook 11 does not allow `setProjectAnnotations()` in a Vitest setup file. The `sb-csf-mix` test case gets `visAnnotations` from `addonVis()` in `definePreview()`, and the `sb-csf-3` test case spreads `visAnnotations` into its CSF 3 preview.
+Both are described in [Configuration](/visual-testing/addon/configuration/#storybook-11-and-vitest-project-annotations).

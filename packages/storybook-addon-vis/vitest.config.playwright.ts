@@ -32,7 +32,8 @@ export default defineProject({
 		browser: {
 			enabled: true,
 			headless: true,
-			api: { allowWrite: true },
+			// storybookTest() turns off API permissions that are not set here; cdp() needs both.
+			api: { allowWrite: true, allowExec: true },
 			provider: playwright(),
 			instances: [{ browser: 'chromium', viewport: { width: 1280, height: 720 } }],
 		},

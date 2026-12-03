@@ -1,5 +1,53 @@
 # CHANGE LOG
 
+## 4.8.0
+
+### Minor Changes
+
+- [#1037](https://github.com/repobuddy/visual-testing/pull/1037) [`ec0f3c4`](https://github.com/repobuddy/visual-testing/commit/ec0f3c45ee1c830b936ea7b0f506c1a9b37eaa25) Thanks [@unional](https://github.com/unional)! - Add the `storybook-addon-vis prune [--dry-run]` command. It runs the `vitest-plugin-vis prune` command of the `vitest-plugin-vis` the addon depends on, so addon users can run it with their package manager without `npx` or `pnpm dlx` fetching a different version.
+
+- [#1033](https://github.com/repobuddy/visual-testing/pull/1033) [`8660a45`](https://github.com/repobuddy/visual-testing/commit/8660a45a9da43df6bfdfe13e7894eb63026437da) Thanks [@unional](https://github.com/unional)! - Ship the `remove-obsolete-image-snapshots` agent skill. It tells a coding agent to run the full suite, read the obsolete image snapshot list, keep the baselines of tests that run only on some platforms or runs, and remove the rest with `-u` or `vitest-plugin-vis prune`.
+
+### Patch Changes
+
+- Updated dependencies [[`ec0f3c4`](https://github.com/repobuddy/visual-testing/commit/ec0f3c45ee1c830b936ea7b0f506c1a9b37eaa25), [`8660a45`](https://github.com/repobuddy/visual-testing/commit/8660a45a9da43df6bfdfe13e7894eb63026437da), [`b423380`](https://github.com/repobuddy/visual-testing/commit/b4233806626f3aceef39659365627cc7b001125b)]:
+  - vitest-plugin-vis@5.7.0
+
+## 4.7.0
+
+### Minor Changes
+
+- [#1028](https://github.com/repobuddy/visual-testing/pull/1028) [`03c1da1`](https://github.com/repobuddy/visual-testing/commit/03c1da151291802d61b93391da01c391af6b84fb) Thanks [@unional](https://github.com/unional)! - Write a whole-image review image when cropping does not help, and add `reviewImage: 'full'`.
+  
+  When a failed snapshot's review image cannot be cropped to its changed regions
+  (the image size changed, more than 5 regions, the regions cover more than half of the image, or no region is found),
+  `<name>.review.png` now places the whole baseline, result, and diff side by side instead of being skipped.
+  The smaller image is padded to the larger size when the size changed.
+  The `Review:` line says `(baseline, result, diff of the whole image; not cropped, <reason>)`.
+  
+  `reviewImage` also accepts `'full'` to always write the whole-image review, like the composite image of `jest-image-snapshot`.
+  In `storybook-addon-vis`, `storybookVis({ reviewImage: 'full' })` takes the same value.
+
+- [#1029](https://github.com/repobuddy/visual-testing/pull/1029) [`5cb6da1`](https://github.com/repobuddy/visual-testing/commit/5cb6da1ee7fc2298aa620dfced2aabc31bf231b4) Thanks [@unional](https://github.com/unional)! - Report obsolete image snapshots at the end of each run, and delete them with `-u`.
+  
+  The plugin records every baseline a run uses.
+  At the end of the run it lists the baselines in the run's snapshot folders that the run did not use,
+  like Vitest's `obsolete` count for text snapshots. With `-u`, it deletes them.
+  
+  It keeps snapshots of skipped, todo, and failed tests, baselines of test files with errors or outside the run,
+  and snapshot folders the run did not use, such as other platforms and projects.
+  Baselines of test files that are gone are listed only when the run covered the snapshot folder in full.
+  
+  Snapshots taken in Storybook through `storybook-addon-vis` are tracked the same way.
+
+- [#824](https://github.com/repobuddy/visual-testing/pull/824) [`51f677c`](https://github.com/repobuddy/visual-testing/commit/51f677cd04ffc463f6404037d7bfa72587ae7deb) Thanks [@kohlmannj-nyt](https://github.com/kohlmannj-nyt)! - Re-export Vitest browser's `commands` export (https://vitest.dev/api/browser/commands.html)
+
+### Patch Changes
+
+- [#572](https://github.com/repobuddy/visual-testing/pull/572) [`1bb4cb9`](https://github.com/repobuddy/visual-testing/commit/1bb4cb9675b305a754ed9353472d87072a5ed31d) Thanks [@renovate](https://github.com/apps/renovate)! - Build with `tsdown` 0.22. The emitted JavaScript and type declarations are equivalent; only formatting and import style change.
+- Updated dependencies [[`03c1da1`](https://github.com/repobuddy/visual-testing/commit/03c1da151291802d61b93391da01c391af6b84fb), [`5cb6da1`](https://github.com/repobuddy/visual-testing/commit/5cb6da1ee7fc2298aa620dfced2aabc31bf231b4), [`1bb4cb9`](https://github.com/repobuddy/visual-testing/commit/1bb4cb9675b305a754ed9353472d87072a5ed31d)]:
+  - vitest-plugin-vis@5.6.0
+
 ## 4.6.0
 
 ### Minor Changes

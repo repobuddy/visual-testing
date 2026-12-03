@@ -80,3 +80,6 @@ minimumReleaseAgeExclude:
   - '@mocktomata/*'
   - '@repobuddy/*'
   - '@unional/*'
+  # Temporary: 4.1.2 fixes the Storybook 11 manager build (4.1.0 imports getPrintHole, which Storybook 11 removed).
+  # Remove after 2026-12-04T13:37Z, when 4.1.2 passes the 24h soak.
+  - storybook-addon-tag-badges@4.1.2
