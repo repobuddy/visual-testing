@@ -64,7 +64,10 @@ The workflow refuses to run when:
 - the pull request is closed.
 - the branch moves while the baselines render. Run it again.
 
-The render jobs run the pull request's code with a read-only token. Only the commit job can push, and it runs no code from the pull request: it applies the rendered patches and fails if they touch any file outside `__vis__/linux/` or `__vis__/win32/`.
+The render jobs run the pull request's code with a read-only token and without a dependency or browser cache.
+The workflow runs in the context of `main`, so a cache it saved would be restored by the runs of `main`.
+Only the commit job can push, and it never checks out the pull request.
+It applies the rendered patches to the head commit's tree, and fails if they touch any file outside `__vis__/linux/` or `__vis__/win32/`.
 
 ## Pull requests that only change baselines
 
