@@ -34,6 +34,7 @@ The story wins over it:
 - `enable` comes from the story's `parameters.snapshot.enable` (see [`defineAutoSnapshotParam`](/visual-testing/addon/reference/define-auto-snapshot-param/)).
   If that is not set, it comes from the story's `snapshot` and `!snapshot` tags (see [`isSnapshotEnabled`](/visual-testing/addon/reference/is-snapshot-enabled/)).
   Only if the story has neither does `meta.vis.enable` apply. The default is `false`.
+  With [`addonVis({ tests: false })`](/visual-testing/addon/reference/addon-vis/#options), a child test of `story.test()` is off unless its `parameters.snapshot.enable` is `true`; its tags and `meta.vis.enable` do not apply.
 - Any other option, such as `failureThreshold` or `timeout`, comes from `parameters.snapshot` if it sets that option, and from `meta.vis` otherwise.
 - `tags` is always the tags of the story.
 
