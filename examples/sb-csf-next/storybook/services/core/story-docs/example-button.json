@@ -187,6 +187,39 @@
             " />;"
           ],
           "description": "`button` also matches hidden buttons Storybook adds to the document,\nso the snapshot must capture the visible one."
+        },
+        "example-button--after-snapshot": {
+          "id": "example-button--after-snapshot",
+          "name": "After Snapshot",
+          "snippet": "const AfterSnapshot = () => <Button onClick={fn()} label=\"Button\" />;",
+          "template": [
+            "const AfterSnapshot = () => <Button",
+            {
+              "kind": "attr",
+              "arg": "onClick",
+              "text": " onClick={fn()}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "label",
+              "text": " label=\"Button\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onClick",
+                "label"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "Runs after `SnapshotSubject`, whose theme `x` marks the page.\nThe `reset` option of `addonVis()` removes the mark, so this story starts on a clean page."
         }
       }
     }

@@ -4707,7 +4707,10 @@ vis.setup({
 	auto: {
 		async dark() { document.body.classList.add(&#39;dark&#39;) },
 		async light() { document.body.classList.remove(&#39;dark&#39;) },
-	}
+	},
+	// Restore the page after the last theme, so the next test,
+	// and any `afterEach` hook that runs later, does not see it.
+	reset() { document.body.classList.remove(&#39;dark&#39;) },
 })
 ```
 
