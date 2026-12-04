@@ -57,7 +57,7 @@ That second run, listed under the branch in the Actions tab:
 3. comments on the pull request with the commit, or says that no snapshot changed or that the update failed.
 
 Review the new renders in the commit.
-The commit is pushed with `github.token`, which does not trigger workflows, so it does not start the `pull-request` checks. Push another commit to run them.
+The commit is authored by `repobuddy[bot]` and pushed with a token of the repobuddy GitHub App, so it starts the `pull-request` checks like any other push.
 
 The workflow refuses to run when:
 
@@ -68,6 +68,7 @@ The workflow refuses to run when:
 
 The render runs on the pull request's branch, not on `main`, so it uses that branch's caches and cannot write to the caches of `main`.
 The render jobs have a read-only token. Only the commit job can push, and it fails if the patches touch any file outside `__vis__/linux/` or `__vis__/win32/`.
+The commit job creates the app token from the `REPOBUDDY_APP_ID` and `REPOBUDDY_APP_PRIVATE_KEY` organization secrets, limited to this repository and to `contents: write`.
 
 ## Pull requests that only change baselines
 
