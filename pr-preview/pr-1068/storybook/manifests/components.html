@@ -1,0 +1,5407 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">8/9 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">9/9 infos</a><span class="filter-pill ok" aria-disabled="true">37 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">10/37 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note ok" style="margin-bottom: 16px;">
+              Using <code>react-component-meta</code>. Generation took <strong>0.0s</strong>.
+            </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="auto-snapshot"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="AutoSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> AutoSnapshot</h2>
+      <div class="badges">
+        <label for="c-0-auto-snapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-0-auto-snapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-0-auto-snapshot-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/auto_snapshot.stories.tsx">auto-snapshot · ./src/client/auto_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-0-auto-snapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-0-auto-snapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-auto-snapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/auto_snapshot.stories.tsx: (5:0)
+&gt; 5 | export default {
+    | ^
+
+./src/client/auto_snapshot.stories.tsx:
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { defineAutoSnapshotParam } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;Auto Snapshot&#39;,
+	tags: [&#39;snapshot&#39;],
+} satisfies Meta
+
+export const CaptureSubjectOnly: StoryObj = {
+	render: () =&gt; (
+		&lt;div className=&quot;flex flex-col gap-2&quot;&gt;
+			&lt;div data-testid=&quot;subject&quot;&gt;subject&lt;/div&gt;
+			&lt;div className=&quot;text-red-500&quot;&gt;This will not be captured&lt;/div&gt;
+		&lt;/div&gt;
+	),
+}
+
+export const FullPage: StoryObj = {
+	parameters: defineAutoSnapshotParam({ fullPage: true }),
+	render: () =&gt; (
+		&lt;div style={{ width: &#39;1500px&#39;, height: &#39;1000px&#39;, display: &#39;flex&#39;, flexDirection: &#39;column&#39; }}&gt;
+			&lt;div style={{ flex: 1, backgroundColor: &#39;greenyellow&#39; }}&gt;The whole page is captured&lt;/div&gt;
+			&lt;div style={{ flex: 1, backgroundColor: &#39;cornflowerblue&#39;, textAlign: &#39;right&#39; }}&gt;including the bottom right&lt;/div&gt;
+		&lt;/div&gt;
+	),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { AutoSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Capture Subject Only</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CaptureSubjectOnly = () =&gt; (
+	&lt;div className=&quot;flex flex-col gap-2&quot;&gt;
+		&lt;div data-testid=&quot;subject&quot;&gt;subject&lt;/div&gt;
+		&lt;div className=&quot;text-red-500&quot;&gt;This will not be captured&lt;/div&gt;
+	&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Full Page</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FullPage = () =&gt; (
+	&lt;div style={{ width: &#39;1500px&#39;, height: &#39;1000px&#39;, display: &#39;flex&#39;, flexDirection: &#39;column&#39; }}&gt;
+		&lt;div style={{ flex: 1, backgroundColor: &#39;greenyellow&#39; }}&gt;The whole page is captured&lt;/div&gt;
+		&lt;div style={{ flex: 1, backgroundColor: &#39;cornflowerblue&#39;, textAlign: &#39;right&#39; }}&gt;including the bottom right&lt;/div&gt;
+	&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="utils-defineautosnapshotparam"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="defineAutoSnapshotParam">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> defineAutoSnapshotParam</h2>
+      <div class="badges">
+        <label for="c-1-utils-defineautosnapshotparam-err" class="badge err as-toggle">API error</label>
+        <label for="c-1-utils-defineautosnapshotparam-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-1-utils-defineautosnapshotparam-stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/storybook/param.stories.tsx">utils-defineautosnapshotparam · ./src/client/storybook/param.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-1-utils-defineautosnapshotparam-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-1-utils-defineautosnapshotparam-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-utils-defineautosnapshotparam-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/storybook/param.stories.tsx: (6:0)
+&gt; 6 | export default {
+    | ^
+
+./src/client/storybook/param.stories.tsx:
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { expect } from &#39;storybook/test&#39;
+import { defineAutoSnapshotParam, hasImageSnapshot } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;utils/defineAutoSnapshotParam&#39;,
+	tags: [&#39;snapshot&#39;],
+} satisfies Meta
+
+export const SetFailureThreshold: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 70,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+}
+
+export const SetFailureThresholdByPercentage: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 0.3,
+		failureThresholdType: &#39;percent&#39;,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+}
+
+export const DoesNotApplyToSnapshotInPlay: StoryObj = {
+	tags: [&#39;!snapshot&#39;],
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 1,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+	play: async ({ canvas }) =&gt; {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		await expect(subject).toMatchImageSnapshot({
+			failureThreshold: 70,
+		})
+	},
+}
+
+export const UseSsim: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		comparisonMethod: &#39;ssim&#39;,
+		diffOptions: { ssim: &#39;bezkrovny&#39; },
+	}),
+	render: () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;,
+}
+
+export const SetSubject: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 70,
+		subject: &#39;[data-testid=&quot;alt&quot;]&#39;,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;alt&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { defineAutoSnapshotParam } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Set Failure Threshold</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SetFailureThreshold = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Set Failure Threshold By Percentage</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SetFailureThresholdByPercentage = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Does Not Apply To Snapshot In Play</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DoesNotApplyToSnapshotInPlay = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Use Ssim</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const UseSsim = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Set Subject</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SetSubject = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;alt&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="storybook-main-definestorybookvisoptions"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="defineStorybookVisOptions">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> defineStorybookVisOptions</h2>
+      <div class="badges">
+        <label for="c-2-storybook-main-definestorybookvisoptions-err" class="badge err as-toggle">API error</label>
+        <label for="c-2-storybook-main-definestorybookvisoptions-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-2-storybook-main-definestorybookvisoptions-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/node/define_storybook_vis_options.stories.tsx">storybook-main-definestorybookvisoptions · ./src/node/define_storybook_vis_options.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-2-storybook-main-definestorybookvisoptions-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-2-storybook-main-definestorybookvisoptions-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-storybook-main-definestorybookvisoptions-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/node/define_storybook_vis_options.stories.tsx: (4:0)
+&gt; 4 | export default {
+    | ^
+
+./src/node/define_storybook_vis_options.stories.tsx:
+import type { Meta, StoryObj } from &#39;@repobuddy/storybook/storybook-addon-tag-badges&#39;
+import React from &#39;react&#39;
+
+export default {
+	title: &#39;.storybook/main/defineStorybookVisOptions&#39;,
+} satisfies Meta
+
+export const BasicUsage: StoryObj = {
+	render: () =&gt; (
+		&lt;pre&gt;{`defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;,
+		},
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/local&#39;,
+		},
+	],
+})`}&lt;/pre&gt;
+	),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { defineStorybookVisOptions } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic Usage</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BasicUsage = () =&gt; (
+	&lt;pre&gt;{`defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;,
+		},
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/local&#39;,
+		},
+	],
+})`}&lt;/pre&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="utils-hasimagesnapshot"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="hasImageSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> hasImageSnapshot</h2>
+      <div class="badges">
+        <label for="c-3-utils-hasimagesnapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-3-utils-hasimagesnapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-3-utils-hasimagesnapshot-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/has_image_snapshot.stories.tsx">utils-hasimagesnapshot · ./src/client/has_image_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-3-utils-hasimagesnapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-3-utils-hasimagesnapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-utils-hasimagesnapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/has_image_snapshot.stories.tsx: (6:0)
+&gt; 6 | export default {
+    | ^
+
+./src/client/has_image_snapshot.stories.tsx:
+import type { StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { expect } from &#39;storybook/test&#39;
+import { hasImageSnapshot } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;utils/hasImageSnapshot&#39;,
+	render: () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;,
+}
+
+export const AlwaysFalseInStorybook: StoryObj = {
+	// When running in storybook, `page.hasImageSnapshot` always returns `false`.
+	// This is because there is no way to get snapshot information when running in storybook.
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; &lt;div data-testid=&quot;subject&quot;&gt;{String(hasImageSnapshot)}&lt;/div&gt;,
+	play: async ({ canvas }) =&gt; {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		expect(subject).toHaveTextContent(&#39;false&#39;)
+	},
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { hasImageSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Always False In Storybook</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AlwaysFalseInStorybook = (_, { loaded: { hasImageSnapshot } }) =&gt; &lt;div data-testid=&quot;subject&quot;&gt;{String(hasImageSnapshot)}&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="tags-per-meta"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="permeta">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> permeta</h2>
+      <div class="badges">
+        <label for="c-4-tags-per-meta-err" class="badge err as-toggle">API error</label>
+        <label for="c-4-tags-per-meta-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-4-tags-per-meta-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/storybook/per_meta.stories.tsx">tags-per-meta · ./src/client/storybook/per_meta.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-4-tags-per-meta-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-4-tags-per-meta-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-tags-per-meta-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/storybook/per_meta.stories.tsx: (7:0)
+&gt; 7 | export default {
+    | ^
+
+./src/client/storybook/per_meta.stories.tsx:
+/**
+ * Cannot validate the following stories as they are chicken-egg problem.
+ */
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+
+export default {
+	title: &#39;tags/per meta&#39;,
+	render: () =&gt; &lt;&gt;unit test&lt;/&gt;,
+	tags: [&#39;snapshot&#39;],
+	parameters: {
+		layout: &#39;centered&#39;,
+	},
+} satisfies Meta
+
+export const TakeSnapshot: StoryObj = {}
+
+export const SkipSnapshot: StoryObj = {
+	tags: [&#39;!snapshot&#39;],
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { permeta } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Take Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TakeSnapshot = () =&gt; &lt;&gt;unit test&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Skip Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SkipSnapshot = () =&gt; &lt;&gt;unit test&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="tags-per-story"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="perstory">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> perstory</h2>
+      <div class="badges">
+        <label for="c-5-tags-per-story-err" class="badge err as-toggle">API error</label>
+        <label for="c-5-tags-per-story-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-5-tags-per-story-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/storybook/per_story.stories.tsx">tags-per-story · ./src/client/storybook/per_story.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-5-tags-per-story-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5-tags-per-story-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-tags-per-story-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/storybook/per_story.stories.tsx: (7:0)
+&gt; 7 | export default {
+    | ^
+
+./src/client/storybook/per_story.stories.tsx:
+/**
+ * Cannot validate the following stories as they are chicken-egg problem.
+ */
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+
+export default {
+	title: &#39;tags/per story&#39;,
+	render: () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;,
+} satisfies Meta
+
+export const TakeSnapshot: StoryObj = {
+	tags: [&#39;snapshot&#39;],
+}
+
+export const SkipSnapshot: StoryObj = {
+	tags: [&#39;!snapshot&#39;],
+}
+
+export const LastWin: StoryObj = {
+	tags: [&#39;!snapshot&#39;, &#39;snapshot&#39;],
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { perstory } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Take Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TakeSnapshot = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Skip Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SkipSnapshot = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Last Win</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const LastWin = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="expect-matchers-tomatchimagesnapshot"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="toMatchImageSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> toMatchImageSnapshot</h2>
+      <div class="badges">
+        <label for="c-6-expect-matchers-tomatchimagesnapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-expect-matchers-tomatchimagesnapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-6-expect-matchers-tomatchimagesnapshot-stories" class="badge ok as-toggle">11 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/expect/to_match_image_snapshot.stories.tsx">expect-matchers-tomatchimagesnapshot · ./src/client/expect/to_match_image_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-6-expect-matchers-tomatchimagesnapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-expect-matchers-tomatchimagesnapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-expect-matchers-tomatchimagesnapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/expect/to_match_image_snapshot.stories.tsx: (7:0)
+&gt; 7 | export default {
+    | ^
+
+./src/client/expect/to_match_image_snapshot.stories.tsx:
+import type { StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { expect } from &#39;storybook/test&#39;
+import { UNI_PNG_BASE64, UNI_PNG_URL } from &#39;vitest-plugin-vis/testing&#39;
+import { hasImageSnapshot } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;expect matchers/toMatchImageSnapshot&#39;,
+	tags: [&#39;version:1.0&#39;],
+	render: () =&gt; {
+		return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+	},
+}
+
+export const MatchingCanvasElement: StoryObj = {
+	async play({ canvasElement }) {
+		await expect(canvasElement).toMatchImageSnapshot()
+	},
+}
+
+export const MatchingElement: StoryObj = {
+	async play({ canvas }) {
+		const element = canvas.getByTestId(&#39;subject&#39;)
+		await expect(element).toMatchImageSnapshot()
+	},
+}
+
+export const MatchingBase64Image: StoryObj = {
+	async play() {
+		await expect(UNI_PNG_BASE64).toMatchImageSnapshot()
+	},
+}
+
+export const FailWithDifferentImage: StoryObj = {
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		return hasImageSnapshot ? (
+			&lt;img data-testid=&quot;subject&quot; style={{ width: 128, height: 128 }} src={UNI_PNG_URL} /&gt;
+		) : (
+			&lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+		)
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot()
+			return
+		}
+
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				expectToFail: true,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match but was differ by \d+ pixels./)
+				},
+			)
+	},
+}
+
+export const FailInPercent: StoryObj = {
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot()
+			return
+		}
+
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				expectToFail: true,
+				failureThresholdType: &#39;percent&#39;,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match but was differ by \d+.\d+%./)
+				},
+			)
+	},
+}
+
+export const FailWhenSmaller: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;smaller&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const style = hasImageSnapshot ? { width: 64, height: 64 } : { width: 128, height: 128 }
+		return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;smaller&#39;,
+			})
+			return
+		}
+
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;smaller&#39;,
+				expectToFail: true,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/^Snapshot .* mismatched/)
+					expect(error.message).toMatch(/The image size changed from \d{3}x\d{3} to \d{2}x\d{2}/)
+				},
+			)
+	},
+}
+
+export const FailWhenLarger: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;larger&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+		return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;larger&#39;,
+			})
+			return
+		}
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;larger&#39;,
+				expectToFail: true,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/^Snapshot .* mismatched/)
+					expect(error.message).toMatch(/The image size changed from \d{2}x\d{2} to \d{3}x\d{3}/)
+				},
+			)
+	},
+}
+
+export const PassFailureThreshold: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;threshold&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+		}
+		await expect(subject).toMatchImageSnapshot({
+			snapshotKey: &#39;threshold&#39;,
+			failureThreshold: 70,
+		})
+	},
+}
+
+export const FailFailureThreshold: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;threshold&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+			return
+		}
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+
+				expectToFail: true,
+				failureThreshold: 20,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match within 20 pixels but was differ by \d+ pixels./)
+				},
+			)
+	},
+}
+
+export const PassFailureThresholdPercent: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;threshold&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+		}
+		await expect(subject).toMatchImageSnapshot({
+			snapshotKey: &#39;threshold&#39;,
+
+			failureThreshold: 1,
+			failureThresholdType: &#39;percent&#39;,
+		})
+	},
+}
+
+export const FailFailureThresholdPercent: StoryObj = {
+	loaders: [
+		async () =&gt; ({
+			hasImageSnapshot: await hasImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			}),
+		}),
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+		return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+			return
+		}
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+
+				expectToFail: true,
+				failureThreshold: 0.1,
+				failureThresholdType: &#39;percent&#39;,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match within 0.1% but was differ by \d+.\d+%./)
+				},
+			)
+	},
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { toMatchImageSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Matching Canvas Element</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MatchingCanvasElement = () =&gt; {
+	return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Matching Element</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MatchingElement = () =&gt; {
+	return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Matching Base 64 Image</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MatchingBase64Image = () =&gt; {
+	return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail With Different Image</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailWithDifferentImage = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	return hasImageSnapshot ? (
+		&lt;img data-testid=&quot;subject&quot; style={{ width: 128, height: 128 }} src={UNI_PNG_URL} /&gt;
+	) : (
+		&lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+	)
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail In Percent</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailInPercent = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail When Smaller</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailWhenSmaller = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const style = hasImageSnapshot ? { width: 64, height: 64 } : { width: 128, height: 128 }
+	return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail When Larger</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailWhenLarger = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+	return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pass Failure Threshold</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PassFailureThreshold = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail Failure Threshold</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailFailureThreshold = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pass Failure Threshold Percent</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PassFailureThresholdPercent = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail Failure Threshold Percent</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailFailureThresholdPercent = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+	return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="page-tomatchimagesnapshot"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="toMatchImageSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> toMatchImageSnapshot</h2>
+      <div class="badges">
+        <label for="c-7-page-tomatchimagesnapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-7-page-tomatchimagesnapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-7-page-tomatchimagesnapshot-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/page/to_match_image_snapshot.stories.tsx">page-tomatchimagesnapshot · ./src/client/page/to_match_image_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-7-page-tomatchimagesnapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7-page-tomatchimagesnapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-page-tomatchimagesnapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/page/to_match_image_snapshot.stories.tsx: (5:0)
+&gt; 5 | export default {
+    | ^
+
+./src/client/page/to_match_image_snapshot.stories.tsx:
+import type { StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { page } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;page/toMatchImageSnapshot&#39;,
+}
+
+export const FullPage: StoryObj = {
+	render: () =&gt; {
+		return &lt;div style={{ height: &#39;1000px&#39;, backgroundColor: &#39;greenyellow&#39; }}&gt;hello world&lt;/div&gt;
+	},
+	async play() {
+		await page.toMatchImageSnapshot({
+			fullPage: true,
+		})
+	},
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { toMatchImageSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Full Page</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FullPage = () =&gt; {
+	return &lt;div style={{ height: &#39;1000px&#39;, backgroundColor: &#39;greenyellow&#39; }}&gt;hello world&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="components-vispanel"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="VisPanel">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> VisPanel</h2>
+      <div class="badges">
+        <label for="c-8-components-vispanel-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-8-components-vispanel-info" class="badge info as-toggle">1 info</label>
+        <label for="c-8-components-vispanel-stories" class="badge ok as-toggle">11 stories · 10 incomplete</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/components/vis_panel.stories.tsx">components-vispanel · ./src/components/vis_panel.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-8-components-vispanel-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8-components-vispanel-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-8-components-vispanel-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: src/components/vis_panel.tsx::VisPanel</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>active: boolean
+
+getSnapshotResults: () =&gt; Promise&lt;ImageSnapshotResults[]&gt;
+
+onRefresh: () =&gt; void</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ThemeProvider } from 'storybook/theming/emotion';
+import { VisPanel } from 'storybook-addon-vis';
+import { fn } from 'storybook/test';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Empty State</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const EmptyState = () =&gt; (
+  &lt;VisPanel active getSnapshotResults={async () =&gt; []} onRefresh={fn()} /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Successful Snapshots</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const SuccessfulSnapshots = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt; successfulSnapshots}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `successfulSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Failed Snapshots</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const FailedSnapshots = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt; failedSnapshots}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `failedSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Failed Snapshot Swipe</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const FailedSnapshotSwipe = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt; failedSnapshots}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `failedSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Failed Snapshot Onion Skin</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const FailedSnapshotOnionSkin = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt; failedSnapshots}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `failedSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Failed Snapshot Diff</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const FailedSnapshotDiff = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt; failedSnapshots}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `failedSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Failed Snapshot Without Result</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const FailedSnapshotWithoutResult = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt; failedSnapshotsWithoutResult}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `failedSnapshotsWithoutResult` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Result Without Baseline</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const ResultWithoutBaseline = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={fn(async () =&gt; failedSnapshots.filter((snapshot) =&gt; snapshot.type === &#39;result&#39;))}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `failedSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Mixed Results</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const MixedResults = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt; mixedSnapshots}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `mixedSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Inactive Panel</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const InactivePanel = () =&gt; (
+  &lt;VisPanel
+    active={false}
+    getSnapshotResults={async () =&gt; successfulSnapshots}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `successfulSnapshots` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Large Dataset</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              
+              <pre><code>const LargeDataset = () =&gt; (
+  &lt;VisPanel
+    active
+    getSnapshotResults={async () =&gt;
+    	Array.from({ length: 20 }, (_, i) =&gt; ({
+    		filePath: `/path/to/snapshots/component-${i}-baseline.png`,
+    		fileName: `component-${i}-baseline.png`,
+    		snapshotRootDir: `/path/to/snapshots/suite-${Math.floor(i / 5)}`,
+    		type: &#39;baseline&#39; as const,
+    		base64: mockBase64Image,
+    	}))}
+    onRefresh={fn()}
+  /&gt;
+);</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `mockBase64Image` could not be resolved statically.</div>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+    </div>
+    <div class="error-groups" role="region" aria-label="API error groups">
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">8</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="AutoSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> AutoSnapshot</h2>
+      <div class="badges">
+        <label for="c-error-0-auto-snapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-auto-snapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-0-auto-snapshot-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/auto_snapshot.stories.tsx">auto-snapshot · ./src/client/auto_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-auto-snapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-auto-snapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-auto-snapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/auto_snapshot.stories.tsx: (5:0)
+&gt; 5 | export default {
+    | ^
+
+./src/client/auto_snapshot.stories.tsx:
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { defineAutoSnapshotParam } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;Auto Snapshot&#39;,
+	tags: [&#39;snapshot&#39;],
+} satisfies Meta
+
+export const CaptureSubjectOnly: StoryObj = {
+	render: () =&gt; (
+		&lt;div className=&quot;flex flex-col gap-2&quot;&gt;
+			&lt;div data-testid=&quot;subject&quot;&gt;subject&lt;/div&gt;
+			&lt;div className=&quot;text-red-500&quot;&gt;This will not be captured&lt;/div&gt;
+		&lt;/div&gt;
+	),
+}
+
+export const FullPage: StoryObj = {
+	parameters: defineAutoSnapshotParam({ fullPage: true }),
+	render: () =&gt; (
+		&lt;div style={{ width: &#39;1500px&#39;, height: &#39;1000px&#39;, display: &#39;flex&#39;, flexDirection: &#39;column&#39; }}&gt;
+			&lt;div style={{ flex: 1, backgroundColor: &#39;greenyellow&#39; }}&gt;The whole page is captured&lt;/div&gt;
+			&lt;div style={{ flex: 1, backgroundColor: &#39;cornflowerblue&#39;, textAlign: &#39;right&#39; }}&gt;including the bottom right&lt;/div&gt;
+		&lt;/div&gt;
+	),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { AutoSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Capture Subject Only</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CaptureSubjectOnly = () =&gt; (
+	&lt;div className=&quot;flex flex-col gap-2&quot;&gt;
+		&lt;div data-testid=&quot;subject&quot;&gt;subject&lt;/div&gt;
+		&lt;div className=&quot;text-red-500&quot;&gt;This will not be captured&lt;/div&gt;
+	&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Full Page</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FullPage = () =&gt; (
+	&lt;div style={{ width: &#39;1500px&#39;, height: &#39;1000px&#39;, display: &#39;flex&#39;, flexDirection: &#39;column&#39; }}&gt;
+		&lt;div style={{ flex: 1, backgroundColor: &#39;greenyellow&#39; }}&gt;The whole page is captured&lt;/div&gt;
+		&lt;div style={{ flex: 1, backgroundColor: &#39;cornflowerblue&#39;, textAlign: &#39;right&#39; }}&gt;including the bottom right&lt;/div&gt;
+	&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="defineAutoSnapshotParam">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> defineAutoSnapshotParam</h2>
+      <div class="badges">
+        <label for="c-error-1-utils-defineautosnapshotparam-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1-utils-defineautosnapshotparam-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-1-utils-defineautosnapshotparam-stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/storybook/param.stories.tsx">utils-defineautosnapshotparam · ./src/client/storybook/param.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1-utils-defineautosnapshotparam-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1-utils-defineautosnapshotparam-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1-utils-defineautosnapshotparam-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/storybook/param.stories.tsx: (6:0)
+&gt; 6 | export default {
+    | ^
+
+./src/client/storybook/param.stories.tsx:
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { expect } from &#39;storybook/test&#39;
+import { defineAutoSnapshotParam, hasImageSnapshot } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;utils/defineAutoSnapshotParam&#39;,
+	tags: [&#39;snapshot&#39;],
+} satisfies Meta
+
+export const SetFailureThreshold: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 70,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+}
+
+export const SetFailureThresholdByPercentage: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 0.3,
+		failureThresholdType: &#39;percent&#39;,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+}
+
+export const DoesNotApplyToSnapshotInPlay: StoryObj = {
+	tags: [&#39;!snapshot&#39;],
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 1,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+	play: async ({ canvas }) =&gt; {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		await expect(subject).toMatchImageSnapshot({
+			failureThreshold: 70,
+		})
+	},
+}
+
+export const UseSsim: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		comparisonMethod: &#39;ssim&#39;,
+		diffOptions: { ssim: &#39;bezkrovny&#39; },
+	}),
+	render: () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;,
+}
+
+export const SetSubject: StoryObj = {
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 70,
+		subject: &#39;[data-testid=&quot;alt&quot;]&#39;,
+	}),
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; (
+		&lt;div data-testid=&quot;alt&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+	),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { defineAutoSnapshotParam } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Set Failure Threshold</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SetFailureThreshold = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Set Failure Threshold By Percentage</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SetFailureThresholdByPercentage = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Does Not Apply To Snapshot In Play</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DoesNotApplyToSnapshotInPlay = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;subject&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Use Ssim</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const UseSsim = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Set Subject</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SetSubject = (_, { loaded: { hasImageSnapshot } }) =&gt; (
+	&lt;div data-testid=&quot;alt&quot;&gt;{hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;}&lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="defineStorybookVisOptions">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> defineStorybookVisOptions</h2>
+      <div class="badges">
+        <label for="c-error-2-storybook-main-definestorybookvisoptions-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2-storybook-main-definestorybookvisoptions-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-2-storybook-main-definestorybookvisoptions-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/node/define_storybook_vis_options.stories.tsx">storybook-main-definestorybookvisoptions · ./src/node/define_storybook_vis_options.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-2-storybook-main-definestorybookvisoptions-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2-storybook-main-definestorybookvisoptions-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2-storybook-main-definestorybookvisoptions-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/node/define_storybook_vis_options.stories.tsx: (4:0)
+&gt; 4 | export default {
+    | ^
+
+./src/node/define_storybook_vis_options.stories.tsx:
+import type { Meta, StoryObj } from &#39;@repobuddy/storybook/storybook-addon-tag-badges&#39;
+import React from &#39;react&#39;
+
+export default {
+	title: &#39;.storybook/main/defineStorybookVisOptions&#39;,
+} satisfies Meta
+
+export const BasicUsage: StoryObj = {
+	render: () =&gt; (
+		&lt;pre&gt;{`defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;,
+		},
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/local&#39;,
+		},
+	],
+})`}&lt;/pre&gt;
+	),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { defineStorybookVisOptions } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic Usage</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BasicUsage = () =&gt; (
+	&lt;pre&gt;{`defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;,
+		},
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/local&#39;,
+		},
+	],
+})`}&lt;/pre&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="hasImageSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> hasImageSnapshot</h2>
+      <div class="badges">
+        <label for="c-error-3-utils-hasimagesnapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-3-utils-hasimagesnapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-3-utils-hasimagesnapshot-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/has_image_snapshot.stories.tsx">utils-hasimagesnapshot · ./src/client/has_image_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-3-utils-hasimagesnapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-3-utils-hasimagesnapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-3-utils-hasimagesnapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/has_image_snapshot.stories.tsx: (6:0)
+&gt; 6 | export default {
+    | ^
+
+./src/client/has_image_snapshot.stories.tsx:
+import type { StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { expect } from &#39;storybook/test&#39;
+import { hasImageSnapshot } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;utils/hasImageSnapshot&#39;,
+	render: () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;,
+}
+
+export const AlwaysFalseInStorybook: StoryObj = {
+	// When running in storybook, `page.hasImageSnapshot` always returns `false`.
+	// This is because there is no way to get snapshot information when running in storybook.
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render: (_, { loaded: { hasImageSnapshot } }) =&gt; &lt;div data-testid=&quot;subject&quot;&gt;{String(hasImageSnapshot)}&lt;/div&gt;,
+	play: async ({ canvas }) =&gt; {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		expect(subject).toHaveTextContent(&#39;false&#39;)
+	},
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { hasImageSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Always False In Storybook</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AlwaysFalseInStorybook = (_, { loaded: { hasImageSnapshot } }) =&gt; &lt;div data-testid=&quot;subject&quot;&gt;{String(hasImageSnapshot)}&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="permeta">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> permeta</h2>
+      <div class="badges">
+        <label for="c-error-4-tags-per-meta-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-4-tags-per-meta-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-4-tags-per-meta-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/storybook/per_meta.stories.tsx">tags-per-meta · ./src/client/storybook/per_meta.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-4-tags-per-meta-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-4-tags-per-meta-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-4-tags-per-meta-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/storybook/per_meta.stories.tsx: (7:0)
+&gt; 7 | export default {
+    | ^
+
+./src/client/storybook/per_meta.stories.tsx:
+/**
+ * Cannot validate the following stories as they are chicken-egg problem.
+ */
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+
+export default {
+	title: &#39;tags/per meta&#39;,
+	render: () =&gt; &lt;&gt;unit test&lt;/&gt;,
+	tags: [&#39;snapshot&#39;],
+	parameters: {
+		layout: &#39;centered&#39;,
+	},
+} satisfies Meta
+
+export const TakeSnapshot: StoryObj = {}
+
+export const SkipSnapshot: StoryObj = {
+	tags: [&#39;!snapshot&#39;],
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { permeta } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Take Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TakeSnapshot = () =&gt; &lt;&gt;unit test&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Skip Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SkipSnapshot = () =&gt; &lt;&gt;unit test&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="perstory">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> perstory</h2>
+      <div class="badges">
+        <label for="c-error-5-tags-per-story-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-5-tags-per-story-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-5-tags-per-story-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/storybook/per_story.stories.tsx">tags-per-story · ./src/client/storybook/per_story.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-5-tags-per-story-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-5-tags-per-story-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-5-tags-per-story-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/storybook/per_story.stories.tsx: (7:0)
+&gt; 7 | export default {
+    | ^
+
+./src/client/storybook/per_story.stories.tsx:
+/**
+ * Cannot validate the following stories as they are chicken-egg problem.
+ */
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+
+export default {
+	title: &#39;tags/per story&#39;,
+	render: () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;,
+} satisfies Meta
+
+export const TakeSnapshot: StoryObj = {
+	tags: [&#39;snapshot&#39;],
+}
+
+export const SkipSnapshot: StoryObj = {
+	tags: [&#39;!snapshot&#39;],
+}
+
+export const LastWin: StoryObj = {
+	tags: [&#39;!snapshot&#39;, &#39;snapshot&#39;],
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { perstory } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Take Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TakeSnapshot = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Skip Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SkipSnapshot = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Last Win</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const LastWin = () =&gt; &lt;div data-testid=&quot;subject&quot;&gt;unit test&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="toMatchImageSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> toMatchImageSnapshot</h2>
+      <div class="badges">
+        <label for="c-error-6-expect-matchers-tomatchimagesnapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-6-expect-matchers-tomatchimagesnapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-6-expect-matchers-tomatchimagesnapshot-stories" class="badge ok as-toggle">11 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/expect/to_match_image_snapshot.stories.tsx">expect-matchers-tomatchimagesnapshot · ./src/client/expect/to_match_image_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-6-expect-matchers-tomatchimagesnapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-6-expect-matchers-tomatchimagesnapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-6-expect-matchers-tomatchimagesnapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/expect/to_match_image_snapshot.stories.tsx: (7:0)
+&gt; 7 | export default {
+    | ^
+
+./src/client/expect/to_match_image_snapshot.stories.tsx:
+import type { StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { expect } from &#39;storybook/test&#39;
+import { UNI_PNG_BASE64, UNI_PNG_URL } from &#39;vitest-plugin-vis/testing&#39;
+import { hasImageSnapshot } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;expect matchers/toMatchImageSnapshot&#39;,
+	tags: [&#39;version:1.0&#39;],
+	render: () =&gt; {
+		return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+	},
+}
+
+export const MatchingCanvasElement: StoryObj = {
+	async play({ canvasElement }) {
+		await expect(canvasElement).toMatchImageSnapshot()
+	},
+}
+
+export const MatchingElement: StoryObj = {
+	async play({ canvas }) {
+		const element = canvas.getByTestId(&#39;subject&#39;)
+		await expect(element).toMatchImageSnapshot()
+	},
+}
+
+export const MatchingBase64Image: StoryObj = {
+	async play() {
+		await expect(UNI_PNG_BASE64).toMatchImageSnapshot()
+	},
+}
+
+export const FailWithDifferentImage: StoryObj = {
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		return hasImageSnapshot ? (
+			&lt;img data-testid=&quot;subject&quot; style={{ width: 128, height: 128 }} src={UNI_PNG_URL} /&gt;
+		) : (
+			&lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+		)
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot()
+			return
+		}
+
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				expectToFail: true,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match but was differ by \d+ pixels./)
+				},
+			)
+	},
+}
+
+export const FailInPercent: StoryObj = {
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot() })],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot()
+			return
+		}
+
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				expectToFail: true,
+				failureThresholdType: &#39;percent&#39;,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match but was differ by \d+.\d+%./)
+				},
+			)
+	},
+}
+
+export const FailWhenSmaller: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;smaller&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const style = hasImageSnapshot ? { width: 64, height: 64 } : { width: 128, height: 128 }
+		return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;smaller&#39;,
+			})
+			return
+		}
+
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;smaller&#39;,
+				expectToFail: true,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/^Snapshot .* mismatched/)
+					expect(error.message).toMatch(/The image size changed from \d{3}x\d{3} to \d{2}x\d{2}/)
+				},
+			)
+	},
+}
+
+export const FailWhenLarger: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;larger&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+		return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;larger&#39;,
+			})
+			return
+		}
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;larger&#39;,
+				expectToFail: true,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/^Snapshot .* mismatched/)
+					expect(error.message).toMatch(/The image size changed from \d{2}x\d{2} to \d{3}x\d{3}/)
+				},
+			)
+	},
+}
+
+export const PassFailureThreshold: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;threshold&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+		}
+		await expect(subject).toMatchImageSnapshot({
+			snapshotKey: &#39;threshold&#39;,
+			failureThreshold: 70,
+		})
+	},
+}
+
+export const FailFailureThreshold: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;threshold&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+			return
+		}
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+
+				expectToFail: true,
+				failureThreshold: 20,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match within 20 pixels but was differ by \d+ pixels./)
+				},
+			)
+	},
+}
+
+export const PassFailureThresholdPercent: StoryObj = {
+	loaders: [
+		async () =&gt; {
+			return {
+				hasImageSnapshot: await hasImageSnapshot({
+					snapshotKey: &#39;threshold&#39;,
+				}),
+			}
+		},
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+		return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+		}
+		await expect(subject).toMatchImageSnapshot({
+			snapshotKey: &#39;threshold&#39;,
+
+			failureThreshold: 1,
+			failureThresholdType: &#39;percent&#39;,
+		})
+	},
+}
+
+export const FailFailureThresholdPercent: StoryObj = {
+	loaders: [
+		async () =&gt; ({
+			hasImageSnapshot: await hasImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			}),
+		}),
+	],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+		return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+			})
+			return
+		}
+		// This will only execute in test environment
+		await expect(subject)
+			.toMatchImageSnapshot({
+				snapshotKey: &#39;threshold&#39;,
+
+				expectToFail: true,
+				failureThreshold: 0.1,
+				failureThresholdType: &#39;percent&#39;,
+			})
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match within 0.1% but was differ by \d+.\d+%./)
+				},
+			)
+	},
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { toMatchImageSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Matching Canvas Element</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MatchingCanvasElement = () =&gt; {
+	return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Matching Element</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MatchingElement = () =&gt; {
+	return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Matching Base 64 Image</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MatchingBase64Image = () =&gt; {
+	return &lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail With Different Image</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailWithDifferentImage = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	return hasImageSnapshot ? (
+		&lt;img data-testid=&quot;subject&quot; style={{ width: 128, height: 128 }} src={UNI_PNG_URL} /&gt;
+	) : (
+		&lt;div data-testid=&quot;subject&quot;&gt;unit&lt;/div&gt;
+	)
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail In Percent</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailInPercent = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail When Smaller</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailWhenSmaller = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const style = hasImageSnapshot ? { width: 64, height: 64 } : { width: 128, height: 128 }
+	return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail When Larger</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailWhenLarger = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+	return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pass Failure Threshold</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PassFailureThreshold = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail Failure Threshold</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailFailureThreshold = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pass Failure Threshold Percent</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PassFailureThresholdPercent = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const text = hasImageSnapshot ? &#39;unit text&#39; : &#39;unit test&#39;
+	return &lt;div data-testid=&quot;subject&quot;&gt;{text}&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Fail Failure Threshold Percent</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FailFailureThresholdPercent = (_, { loaded: { hasImageSnapshot } }) =&gt; {
+	const style = hasImageSnapshot ? { width: 128, height: 128 } : { width: 64, height: 64 }
+	return &lt;img data-testid=&quot;subject&quot; style={style} src={UNI_PNG_URL} /&gt;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="toMatchImageSnapshot">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> toMatchImageSnapshot</h2>
+      <div class="badges">
+        <label for="c-error-7-page-tomatchimagesnapshot-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-7-page-tomatchimagesnapshot-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-7-page-tomatchimagesnapshot-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/client/page/to_match_image_snapshot.stories.tsx">page-tomatchimagesnapshot · ./src/client/page/to_match_image_snapshot.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-7-page-tomatchimagesnapshot-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-7-page-tomatchimagesnapshot-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-7-page-tomatchimagesnapshot-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/client/page/to_match_image_snapshot.stories.tsx: (5:0)
+&gt; 5 | export default {
+    | ^
+
+./src/client/page/to_match_image_snapshot.stories.tsx:
+import type { StoryObj } from &#39;@storybook/react-vite&#39;
+import React from &#39;react&#39;
+import { page } from &#39;#storybook-addon-vis&#39;
+
+export default {
+	title: &#39;page/toMatchImageSnapshot&#39;,
+}
+
+export const FullPage: StoryObj = {
+	render: () =&gt; {
+		return &lt;div style={{ height: &#39;1000px&#39;, backgroundColor: &#39;greenyellow&#39; }}&gt;hello world&lt;/div&gt;
+	},
+	async play() {
+		await page.toMatchImageSnapshot({
+			fullPage: true,
+		})
+	},
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { toMatchImageSnapshot } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Full Page</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FullPage = () =&gt; {
+	return &lt;div style={{ height: &#39;1000px&#39;, backgroundColor: &#39;greenyellow&#39; }}&gt;hello world&lt;/div&gt;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      </div>
+    <h2 class="section-title">Unattached Docs</h2>
+    <div class="grid" role="list">
+      
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Changelog</h2>
+      <div class="badges">
+        
+        <label for="doc-0-changelog-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/changelog.mdx">changelog--docs · ./src/changelog.mdx</div>
+    
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-0-changelog-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta, Markdown } from &quot;@storybook/addon-docs/blocks&quot;;
+import changelog from &quot;../CHANGELOG.md?raw&quot;;
+
+&lt;Meta title=&quot;Changelog&quot; /&gt;
+
+&lt;Markdown&gt;{changelog}&lt;/Markdown&gt;
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> node/defineStorybookVis</h2>
+      <div class="badges">
+        
+        <label for="doc-1-node-definestorybookvis-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/node/define_storybook_vis.mdx">node-definestorybookvis--docs · ./src/node/define_storybook_vis.mdx</div>
+    <div># defineStorybookVis A helper function to configure the Storybook Visual Testing addon in ...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-1-node-definestorybookvis-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta, Source } from &quot;@storybook/addon-docs/blocks&quot;
+
+&lt;Meta title=&quot;node/defineStorybookVis&quot;/&gt;
+
+# defineStorybookVis
+
+A helper function to configure the Storybook Visual Testing addon in `.storybook/main.ts`.
+
+```ts
+// .storybook/main.ts
+import { defineMain } from &#39;@storybook/your-framework&#39;
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default defineMain({
+	addons: [
+		defineStorybookVis({
+			visProjects: [
+				{
+					snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;
+				},
+				{
+					snapshotRootDir: () =&gt; &#39;__vis__/local&#39;
+				}
+			]
+		})
+	]
+})
+```
+
+## Function Signature
+
+```ts
+// Without options - returns the package directory path as a string
+function defineStorybookVis(): string
+
+// With options - returns an object containing both the package name and the provided options
+function defineStorybookVis(options: StorybookVisOptions): { name: string; options: StorybookVisOptions }
+```
+
+## Usage
+
+### Use Default Configuration
+
+If you want to use the default configuration without any customization, call `defineStorybookVis()` without any arguments:
+
+```ts
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default {
+	addons: [
+		defineStorybookVis()
+	]
+}
+```
+
+This returns the package directory path as a string and uses all default settings.
+
+### Customize the Addon Configuration
+
+To customize how the addon stores snapshots and manages visual testing projects,
+pass an options object to `defineStorybookVis()`.
+This is the recommended approach when you need to configure snapshot directories or customize paths:
+
+```ts
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default {
+	addons: [
+		defineStorybookVis({
+			visProjects: [
+				{
+					snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;,
+				},
+				{
+					snapshotRootDir: () =&gt; &#39;__vis__/local&#39;,
+				},
+			],
+		}),
+	],
+}
+```
+
+This returns an object containing both the package name and your provided options.
+
+## Configuration Options
+
+The options parameter accepts a `StorybookVisOptions` object. See [defineStorybookVisOptions](/docs/node-define-storybook-vis-options--docs) for detailed documentation on the available options.
+
+### visProjects
+
+Configure one or more visual testing projects. Each project can have its own snapshot storage settings, allowing you to organize snapshots across different parts of your application.
+
+### snapshotRootDir
+
+Specify where snapshots should be stored. The value resolves to the same folder as the same value given to `vis()` or `storybookVis()` in Vitest. You can provide:
+
+- **undefined**: Use the default, `__vis__/&lt;platform&gt;` in CI and `__vis__/local` elsewhere
+- **A path string**: As in the plugin, `&lt;platform&gt;` is added in CI and `local` elsewhere (`&#39;__vis__&#39;` reads `__vis__/linux` on Linux CI)
+- **A function**: Its return value is used as is. It receives the same fields as in the plugin:
+  - `ci`: Whether the code is running in a CI environment
+  - `platform`: The platform string (e.g., &#39;linux&#39;, &#39;darwin&#39;, &#39;win32&#39;)
+  - `rootDir`: `&#39;__vis__&#39;`
+  - `projectName`, `browserName`, `providerName`: The values set on the same `visProjects` entry, or `undefined`
+  - `screenshotFailures`, `screenshotDirectory`: Always `undefined`
+
+To read a fixed folder, return it from a function: `snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;`.
+
+### snapshotSubpath
+
+Transform the default snapshot subdirectory path to match your project structure. This is useful when you want to customize how story file paths are organized in your snapshot directory.
+
+- Receives `{ subpath: string }` as options. `subpath` is the story file path relative to the project root, such as `src/button.stories.tsx`, the same value the plugin passes
+- Returns a transformed subpath string
+
+## Usage Examples
+
+### Store Snapshots in a Custom Directory
+
+To store all snapshots in a specific directory, specify a static path:
+
+```ts
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default {
+	addons: [
+		defineStorybookVis({
+			visProjects: [
+				{
+					snapshotRootDir: &#39;__vis__/snapshots&#39;,
+				},
+			],
+		}),
+	],
+}
+```
+
+### Use Different Directories for CI and Local Development
+
+If you want snapshots stored in different locations depending on whether you&#39;re running in CI or locally, use a function that checks the environment:
+
+```ts
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default {
+	addons: [
+		defineStorybookVis({
+			visProjects: [
+				{
+					snapshotRootDir: ({ ci, platform }) =&gt; {
+						if (ci) {
+							return `__vis__/ci/${platform}`
+						}
+						return &#39;__vis__/local&#39;
+					},
+				},
+			],
+		}),
+	],
+}
+```
+
+### Customize Snapshot Subdirectory Structure
+
+To transform the default snapshot subpath (for example, to remove a `src/` prefix from your file paths), provide a `snapshotSubpath` function:
+
+```ts
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default {
+	addons: [
+		defineStorybookVis({
+			visProjects: [
+				{
+					snapshotRootDir: &#39;__vis__&#39;,
+					snapshotSubpath: ({ subpath }) =&gt; {
+						// Remove &#39;src/&#39; prefix if present
+						return subpath.replace(/^src\//, &#39;&#39;)
+					},
+				},
+			],
+		}),
+	],
+}
+```
+
+### Organize Snapshots Across Multiple Projects
+
+When you have multiple visual testing projects (for example, separate projects for components and pages), configure each with its own snapshot directory and path structure:
+
+```ts
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default {
+	addons: [
+		defineStorybookVis({
+			visProjects: [
+				{
+					snapshotRootDir: &#39;__vis__/components&#39;,
+					snapshotSubpath: ({ subpath }) =&gt; `components/${subpath}`,
+				},
+				{
+					snapshotRootDir: &#39;__vis__/pages&#39;,
+					snapshotSubpath: ({ subpath }) =&gt; `pages/${subpath}`,
+				},
+			],
+		}),
+	],
+}
+```
+
+## Related
+
+- [defineStorybookVisOptions](/docs/node-define-storybook-vis-options--docs) - Alternative helper function for configuring options
+- [Storybook Visual Testing Overview](/docs/storybook-addon-vis-overview--docs) - General overview of the addon
+
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> node/defineStorybookVisOptions</h2>
+      <div class="badges">
+        
+        <label for="doc-2-node-definestorybookvisoptions-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/node/define_storybook_vis_options.mdx">node-definestorybookvisoptions--docs · ./src/node/define_storybook_vis_options.mdx</div>
+    <div># defineStorybookVisOptions A helper function to configure options for Storybook Visual Te...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-2-node-definestorybookvisoptions-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta, Source } from &quot;@storybook/addon-docs/blocks&quot;
+
+&lt;Meta title=&quot;node/defineStorybookVisOptions&quot;/&gt;
+
+# defineStorybookVisOptions
+
+A helper function to configure options for Storybook Visual Testing addon.
+
+```ts
+// .storybook/main.ts
+import { defineMain } from &#39;@storybook/your-framework&#39;
+import { defineStorybookVisOptions } from &#39;storybook-addon-vis/node&#39;
+
+export default defineMain({
+	addons: [
+		{
+			name: &#39;storybook-addon-vis&#39;,
+			options: defineStorybookVisOptions({
+				visProjects: [
+					{
+						snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;
+					},
+					{
+						snapshotRootDir: () =&gt; &#39;__vis__/local&#39;
+					}
+				]
+			})
+		}
+	]
+})
+```
+
+## Function Signature
+
+```ts
+function defineStorybookVisOptions(options: StorybookVisOptions): StorybookVisOptions
+```
+
+```ts
+defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;,
+		},
+		{
+			snapshotRootDir: () =&gt; &#39;__vis__/local&#39;,
+		},
+	],
+})
+```
+## Configuration Options
+
+### visProjects
+
+Configure one or more visual testing projects. Each project can have its own snapshot storage settings, allowing you to organize snapshots across different parts of your application.
+
+### snapshotRootDir
+
+Specify where snapshots should be stored. The value resolves to the same folder as the same value given to `vis()` or `storybookVis()` in Vitest. You can provide:
+
+- **undefined**: Use the default, `__vis__/&lt;platform&gt;` in CI and `__vis__/local` elsewhere
+- **A path string**: As in the plugin, `&lt;platform&gt;` is added in CI and `local` elsewhere (`&#39;__vis__&#39;` reads `__vis__/linux` on Linux CI)
+- **A function**: Its return value is used as is. It receives the same fields as in the plugin:
+  - `ci`: Whether the code is running in a CI environment
+  - `platform`: The platform string (e.g., &#39;linux&#39;, &#39;darwin&#39;, &#39;win32&#39;)
+  - `rootDir`: `&#39;__vis__&#39;`
+  - `projectName`, `browserName`, `providerName`: The values set on the same `visProjects` entry, or `undefined`
+  - `screenshotFailures`, `screenshotDirectory`: Always `undefined`
+
+To read a fixed folder, return it from a function: `snapshotRootDir: () =&gt; &#39;__vis__/linux&#39;`.
+
+### snapshotSubpath
+
+Transform the default snapshot subdirectory path to match your project structure. This is useful when you want to customize how story file paths are organized in your snapshot directory.
+
+- Receives `{ subpath: string }` as options. `subpath` is the story file path relative to the project root, such as `src/button.stories.tsx`, the same value the plugin passes
+- Returns a transformed subpath string
+
+## Usage Examples
+
+### Store Snapshots in a Custom Directory
+
+To store all snapshots in a specific directory, specify a static path:
+
+```ts
+import { defineStorybookVisOptions } from &#39;@repobuddy/storybook-addon-vis/server/vis_options&#39;
+
+const options = defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: &#39;__vis__/snapshots&#39;,
+		},
+	],
+})
+```
+
+### Use Different Directories for CI and Local Development
+
+If you want snapshots stored in different locations depending on whether you&#39;re running in CI or locally, use a function that checks the environment:
+
+```ts
+import { defineStorybookVisOptions } from &#39;@repobuddy/storybook-addon-vis/server/vis_options&#39;
+
+const options = defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: ({ ci, platform }) =&gt; {
+				if (ci) {
+					return `__vis__/ci/${platform}`
+				}
+				return &#39;__vis__/local&#39;
+			},
+		},
+	],
+})
+```
+
+### Customize Snapshot Subdirectory Structure
+
+To transform the default snapshot subpath (for example, to remove a `src/` prefix from your file paths), provide a `snapshotSubpath` function:
+
+```ts
+import { defineStorybookVisOptions } from &#39;@repobuddy/storybook-addon-vis/server/vis_options&#39;
+
+const options = defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: &#39;__vis__&#39;,
+			snapshotSubpath: ({ subpath }) =&gt; {
+				// Remove &#39;src/&#39; prefix if present
+				return subpath.replace(/^src\//, &#39;&#39;)
+			},
+		},
+	],
+})
+```
+
+### Organize Snapshots Across Multiple Projects
+
+When you have multiple visual testing projects (for example, separate projects for components and pages), configure each with its own snapshot directory and path structure:
+
+```ts
+import { defineStorybookVisOptions } from &#39;@repobuddy/storybook-addon-vis/server/vis_options&#39;
+
+const options = defineStorybookVisOptions({
+	visProjects: [
+		{
+			snapshotRootDir: &#39;__vis__/components&#39;,
+			snapshotSubpath: ({ subpath }) =&gt; `components/${subpath}`,
+		},
+		{
+			snapshotRootDir: &#39;__vis__/pages&#39;,
+			snapshotSubpath: ({ subpath }) =&gt; `pages/${subpath}`,
+		},
+	],
+})
+```
+
+### Use Default Configuration
+
+To use the default snapshot root directory and subpath, provide an empty project configuration:
+
+```ts
+import { defineStorybookVisOptions } from &#39;@repobuddy/storybook-addon-vis/server/vis_options&#39;
+
+const options = defineStorybookVisOptions({
+	visProjects: [{}],
+})
+```
+
+## Understanding Snapshot Path Structure
+
+To understand where your snapshots will be stored, the final snapshot path is constructed as:
+
+```
+&lt;snapshotRootDir&gt;/&lt;baseline|diff|results&gt;/&lt;snapshotSubpath&gt;/&lt;task-id&gt;-&lt;variant&gt;.png
+```
+
+Where:
+- `snapshotRootDir` is determined by the `snapshotRootDir` option
+- `snapshotSubpath` is the result of the `snapshotSubpath` function (or default)
+- `task-id` is derived from the story name
+- `variant` identifies the specific snapshot variant
+
+## Related
+
+- [createStorybookVisServer](/docs/storybook-addon-vis-server-create-storybook-vis-server--docs) - Server implementation that uses these options
+- [Storybook Visual Testing Overview](/docs/storybook-addon-vis-overview--docs) - General overview of the addon
+
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> node</h2>
+      <div class="badges">
+        
+        <label for="doc-3-node-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/node/overview.mdx">node--docs · ./src/node/overview.mdx</div>
+    <div># `storybook-addon-vis/node` `storybook-addon-vis/node` provides functionality to configur...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-3-node-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &quot;@storybook/addon-docs/blocks&quot;;
+
+&lt;Meta title=&quot;node&quot; /&gt;
+
+# `storybook-addon-vis/node`
+
+`storybook-addon-vis/node` provides functionality to configure the Storybook Visual Testing addon in the `.storybook/main.ts` file.
+
+`.storybook/main.ts` is run on the server side,
+so the code it uses are separated from the client side code.
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Overview</h2>
+      <div class="badges">
+        
+        <label for="doc-4-overview-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/overview.mdx">overview--docs · ./src/overview.mdx</div>
+    <div># Storybook Visual Testing addon [storybook-addon-vis][storybook-addon-vis] allows you to ...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-4-overview-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &quot;@storybook/addon-docs/blocks&quot;
+
+&lt;Meta title=&quot;Overview&quot; /&gt;
+
+# Storybook Visual Testing addon
+
+[storybook-addon-vis][storybook-addon-vis] allows you to perform self contained Visual Testing for [Storybook][storybook].
+
+The image snapshots are stored locally and are used to detect visual regressions.
+
+## Features
+
+- You can capture and compare image snapshot both automatically and manually.
+- You can take a snapshot of the whole page or a specific component.
+- You can take snapshots in different environments, platform, browser, screen size and themes.
+- You can enable, disable, and customize how the snapshots are taken and compared.
+- The snapshots are stored locally.
+
+## Installation
+
+You can install [storybook-addon-vis][storybook-addon-vis] with your package manager of choice:
+
+```sh
+npm install --save-dev storybook-addon-vis
+
+pnpm add --save-dev storybook-addon-vis
+
+yarn add --save-dev storybook-addon-vis
+```
+
+This addon requires [Storybook Vitest addon][storybook-vitest-addon] to work.
+Please refer to its documentation for installation and setup instructions.
+
+## Setup
+
+To setup [storybook-addon-vis][storybook-addon-vis], you need to do the following:
+
+- Add the `storybookVis` plugin in [Vitest] along with the `storybookTest` plugin.
+- Merge `visAnnotations` in `.storybook/preview.ts` and enable visual testing in `vitest.setup.ts` (see [Storybook 11 and Vitest project annotations](#storybook-11-and-vitest-project-annotations); with CSF Next, see [Basic Setup for CSF Next](#basic-setup-for-csf-next)).
+- Add [storybook-addon-vis][storybook-addon-vis] addon to your [Storybook] configuration in `.storybook/main.ts`.
+- Ignore snapshot folders in your `.gitignore` file.
+
+Also, if you are using TypeScript, you need to add the `storybook-addon-vis/matcher` type to your `tsconfig.json`.
+
+### Basic Setup
+
+[storybook-addon-vis][storybook-addon-vis] provides sensible default setup for both [Storybook] and [Vitest].
+So setting it up is pretty straightforward.
+
+The basic setup will:
+
+- Use `pixelmatch` as the diffing algorithm.
+- Set config to compare image snapshot with a failure threshold of `0 pixels`.
+- Timeout for image comparison is set to `30000 ms`.
+- Local (non-CI) image snapshots are saved in the `&lt;root&gt;/__vis__/local` directory.
+- CI image snapshots are saved in the `&lt;root&gt;/__vis__/&lt;process.platform&gt;` directory.
+- Baseline images are saved in the `&lt;root&gt;/__vis__/*/__baselines__` directory.
+- Image snapshots of the current test run are saved in the `&lt;root&gt;/__vis__/*/__results__` directory.
+- Diff images are saved in the `&lt;root&gt;/__vis__/*/__diffs__` directory.
+- You can review snapshots in the addon `Vis` panel. For a failed snapshot, compare the baseline with the result side by side, with a swipe divider, or as an onion skin, or view the diff image.
+
+This setup assumes that you are writing your stories in CSF 3.
+If you are writing your stories in CSF Next, check out [Basic Setup for CSF Next](#basic-setup-for-csf-next).
+
+For [Vitest], you need to do two things:
+
+- Add the `storybookVis` plugin in `vitest.config.ts`.
+- Enable visual testing in `vitest.setup.ts`.
+
+```ts
+// vitest.config.ts
+import { storybookTest } from &#39;@storybook/addon-vitest/vitest-plugin&#39;
+import { storybookVis } from &#39;storybook-addon-vis/vitest-plugin&#39;
+import { defineConfig } from &#39;vitest/config&#39;
+
+export default defineConfig({
+	plugins: [
+		storybookTest(),
+		storybookVis() // ADD THIS
+	],
+	test: {
+		browser: { ... }, // your Vitest Browser Mode configuration
+		setupFiles: [&#39;./vitest.setup.ts&#39;], // ADD THIS
+	}
+})
+```
+
+```ts
+// vitest.setup.ts
+import { vis } from &#39;storybook-addon-vis/vitest-setup&#39;
+
+// ADD THIS to enable visual testing
+vis.setup()
+```
+
+&lt;a id=&quot;storybook-11-and-vitest-project-annotations&quot; /&gt;
+
+### Storybook 11 and Vitest project annotations
+
+[`@storybook/addon-vitest`][storybook-vitest-addon] 11 applies the project annotations itself, from `.storybook/preview` and the previews of the addons registered in `.storybook/main`. A Vitest setup file must not call `setProjectAnnotations()`: Storybook 11 throws `SB_ADDON_VITEST_0002` (`ProjectAnnotationsAlreadyAppliedError`). See the [Storybook migration note](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#vitest-addon-setprojectannotations-must-not-be-called-in-setup-files).
+
+So merge `visAnnotations` into `.storybook/preview.ts`, and keep only `vis.setup()` in the setup file. Do not call `beforeAll(annotations.beforeAll)` or import addon previews there.
+
+You can do that in either of these ways:
+
+1. **Recommended:** use `definePreview({ addons: [addonVis({ auto: true })] })` in `preview.ts` even while your stories stay CSF 3. The pattern is the same as in [Basic Setup for CSF Next](#basic-setup-for-csf-next).
+2. **Minimal:** import `visAnnotations` from `storybook-addon-vis/vitest-setup` and spread it into a classic preview export, for example `export default { ...visAnnotations, tags: [&#39;snapshot&#39;] }`.
+
+For [Storybook], you need to add the addon to your `.storybook/main.ts`:
+```ts
+// .storybook/main.ts
+
+const config: StorybookConfig = {
+	addons: [
+		&#39;storybook-addon-vis&#39; // ADD THIS
+	]
+}
+```
+
+In monorepo, you need to use the `getAbsolutePath` helper function to resolve the absolute path of the addon.
+
+```ts
+// .storybook/main.ts
+import { defineStorybookVis } from &#39;#storybook-addon-vis/node&#39;
+import type { StorybookConfig } from &#39;@storybook/&lt;your-framework&gt;&#39;
+import { dirname } from &#39;node:path&#39;
+import { fileURLToPath } from &#39;node:url&#39;
+
+/**
+ * This function is used to resolve the absolute path of a package.
+ * It is needed in projects that use Yarn PnP or are set up within a monorepo.
+ */
+function getAbsolutePath(value: string): any {
+	return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)))
+}
+
+const config: StorybookConfig = {
+	addons: [
+		getAbsolutePath(&#39;storybook-addon-vis&#39;) // ADD THIS
+	]
+}
+
+export default config
+```
+
+The `getAbsolutePath` function is a helper function typically added by [Storybook] automatically.
+
+In `.storybook/preview.ts`, you can enable automatic snapshot by adding the `addonVis` addon and setting `auto` to `true`.
+This will enable automatic snapshot taking at the end of each test.
+
+```ts
+// .storybook/preview.ts
+export default {
+	tags: [&#39;snapshot&#39;],
+}
+```
+
+### Ignore snapshot folders
+
+Since [storybook-addon-vis][storybook-addon-vis] will save snapshot on your file system,
+you need to tell your version control system to ignore the snapshot directory.
+
+With the basic setup, add this to your `.gitignore` (or your version control system&#39;s ignore file):
+
+```ini
+# .gitignore
+**/__vis__/**/__diffs__
+**/__vis__/**/__results__
+**/__vis__/local
+```
+
+Note that the `__vis__/*/__baselines__` should not be ignored,
+as it is used to store the baseline images.
+They should be committed to your repository.
+
+### First-run baselines (`createMissingBaseline` vs `updateSnapshot`)
+
+In **vitest-plugin-vis** (and when using the same client APIs outside Storybook’s Vitest bridge), `createMissingBaseline: true` on `toMatchImageSnapshot` / `page.toMatchImageSnapshot`, or `vis.setup({ createMissingBaseline: true, ... })`, can create a missing baseline without passing `-u`.
+
+When running **Storybook + Vitest browser mode** through this addon, matcher options are serialized over RPC; custom fields such as `createMissingBaseline` may not reach the server. In that setup, use Vitest’s snapshot update mode instead (for example temporarily set `server.config.snapshotOptions.updateSnapshot = &#39;all&#39;` around the first run, or run with `-u`) to write new baselines—the same mechanism as a normal snapshot update.
+
+### TypeScript Configuration
+
+If you want to do manual snapshot testing, you need to tell TypeScript about the matcher.
+
+You can add the following to your `tsconfig.json`:
+
+```json
+{
+	&quot;compilerOptions&quot;: {
+		&quot;types&quot;: [&quot;storybook-addon-vis/matcher&quot;]
+	}
+}
+```
+
+Or use the triple-slash reference:
+
+```json
+{
+	&quot;includes&quot;: [..., &quot;types&quot;]
+}
+
+```
+
+```ts
+// types/storybook-addon-vis.d.ts
+/// &lt;reference types=&quot;storybook-addon-vis/matcher&quot; /&gt;
+```
+
+### Disable Vitest global API
+
+We recommend to set `globals` to `false` (which is the default).
+Setting `globals` to `true` actually works ok during test.
+But they don&#39;t exist in the story files:
+
+```tsx
+// some.stories.tsx
+export const Story = {
+	async play() {
+		// does not work
+		expect(true).toBeTruthy()
+	}
+}
+```
+
+This is obvious because the story files are executed on the browser.
+In fact, you need to import the functions from `@storybook/test` instead:
+
+```ts
+// some.test.ts
+import { expect } from &#39;vitest&#39;
+
+// some.stories.ts
+import { expect } from &#39;@storybook/test&#39;
+```
+
+Setting `globals: true` (and adding `types: [&quot;vitest/globals&quot;]` in your `tsconfig.json`)
+causes inconsistency and confuses both the editor and you.
+
+### Basic Setup for CSF Next
+
+If you are writing your stories in CSF Next,
+You don&#39;t need to setup the visual testing in `vitest.setup.ts`.
+Instead, you should setup the visual testing in `.storybook/preview.ts`.
+
+```ts
+// vitest.config.ts
+// vitest.config.ts
+import { storybookTest } from &#39;@storybook/addon-vitest/vitest-plugin&#39;
+import { storybookVis } from &#39;storybook-addon-vis/vitest-plugin&#39;
+import { defineConfig } from &#39;vitest/config&#39;
+
+export default defineConfig({
+	plugins: [
+		storybookTest(),
+		storybookVis() // ADD THIS
+	],
+	test: {
+		browser: { ... }, // your Vitest Browser Mode configuration
+		// setupFiles: [&#39;./vitest.setup.ts&#39;], // REMOVE THIS
+	}
+})
+
+// .storybook/preview.ts
+import addonVis from &#39;storybook-addon-vis&#39;
+import { definePreview } from &#39;@storybook/your-framework/node&#39;
+
+export default definePreview({
+	addons: [
+		// Enable automatic snapshot taking at the end of each test
+		addonVis({ auto: true })
+	]
+})
+```
+
+### Advanced Setup
+
+If you need more control over the visual testing, you can customize the addon configuration.
+
+In `vitest.config.ts`, you can customize where the snapshots are saved and how they are compared.
+
+```ts
+// vitest.config.ts
+import { storybookVis } from &#39;storybook-addon-vis/vitest-plugin&#39;
+import { defineConfig } from &#39;vitest/config&#39;
+
+export default defineConfig({
+	plugins: [
+		storybookVis({
+			snapshotRootDir: ({
+				ci, // true if running on CI
+				platform, // process.platform
+				providerName, // &#39;playwright&#39; or &#39;webdriverio&#39;
+				browserName,
+				screenshotFailures, // from `browser` config
+				screenshotDirectory, // from `browser` config
+			}) =&gt; `__vis__/${ci ? platform : &#39;local&#39;}`,
+			snapshotSubpath: ({ subpath }) =&gt; trimCommonFolder(subpath),
+			// Alphanumeric characters, and underscore are allowed. Dash is not allowed.
+			snapshotKey: &#39;auto&#39;,
+			// set a default subject selector (e.g. `[data-testid=&quot;subject&quot;]`) to capture image snapshot
+			subject: undefined,
+			comparisonMethod: &#39;pixel&#39;, // or &#39;ssim&#39;
+			// pixelmatch or ssim.js options, depending on `comparisonMethod`.
+			diffOptions: undefined,
+			timeout: 30000,
+			failureThresholdType: &#39;pixel&#39;,
+			failureThreshold: 0,
+		})
+	]
+})
+```
+
+The options are the same as the options in [`vitest-plugin-vis`][vitest-plugin-vis] minus the `preset`.
+
+For more details, please refer to the [vitest-plugin-vis documentation](https://github.com/repobuddy/visual-testing/tree/main/packages/vitest-plugin-vis).
+
+In `vitest.setup.ts`, you can customize how the automatic snapshots are taken.
+
+```ts
+// vitest.setup.ts
+import { vis } from &#39;storybook-addon-vis/setup&#39;
+
+vis.setup({
+	// With automatic snapshot taking at the end of each test
+	auto: true,
+
+	// Control when automatic snapshot taking occurs
+	auto: async ({ tags }) =&gt; tags.includes(&#39;presentation&#39;),
+
+
+	// Capture image snapshot at the end of each test for multiple themes (light and dark in this example).
+	//
+	// Note that this changes the theme in the `afterEach` hook.
+	// If you want to capture manual snapshots in different themes,
+	// configure Vitest to run the tests in different themes.
+	auto: {
+		async dark() { document.body.classList.add(&#39;dark&#39;) },
+		async light() { document.body.classList.remove(&#39;dark&#39;) },
+	}
+})
+```
+
+#### Multiple vitest projects or custom snapshot paths
+
+If your setup uses multiple vitest projects or custom paths,
+you need to tell the addon where to load the snapshot so it can show them in the `Vis` panel.
+
+For example,
+
+```ts
+// vitest.config.ts
+
+export default defineConfig({
+	test: {
+		projects: [{
+			plugins: [
+				storybookVis({
+					snapshotRootDir: &#39;__vis__/chromium&#39;,
+					snapshotSubpath: &#39;...&#39;
+				}),
+			],
+		}, {
+			plugins: [
+				storybookVis({
+					snapshotRootDir: &#39;__vis__/firefox&#39;,
+					snapshotSubpath: &#39;...&#39;
+				}),
+			],
+		}],
+	}
+})
+```
+
+Update your `.storybook/main.ts` to specify the correct paths:
+
+```ts
+// .storybook/main.ts
+
+export default {
+  addons: [
+		{
+			name: &#39;storybook-addon-vis&#39;,
+			options: {
+				visProjects: [{
+					snapshotRootDir: &#39;__vis__/chromium&#39;,
+					snapshotSubpath: &#39;...&#39;
+				},{
+					snapshotRootDir: &#39;__vis__/firefox&#39;,
+					snapshotSubpath: &#39;...&#39;
+				}]
+			}
+		}
+	]
+}
+```
+
+You can also use the `defineStorybookVis` helper function to configure the addon:
+
+```ts
+// .storybook/main.ts
+import { defineStorybookVis } from &#39;storybook-addon-vis/node&#39;
+
+export default {
+	addons: [
+		defineStorybookVis({
+			visProjects: [{
+				snapshotRootDir: &#39;__vis__/chromium&#39;,
+			}]
+		})
+	]
+}
+```
+
+## Usage - automatic snapshot
+
+With visual testing enabled, [storybook-addon-vis][storybook-addon-vis] automatically captures image snapshot for stories with `snapshot` tag.
+
+As how tags work in [Storybook], you can add the tag globally, per story file, or per story.
+
+```tsx
+// .storybook/preview.tsx
+export default {
+	// Enable image snapshot for all stories
+	// For CSF Next, this is added automatically by the addon.
+	tags: [&#39;snapshot&#39;]
+}
+```
+
+```tsx
+// some.stories.tsx
+export default {
+	// Enable image snapshot for all stories in this file
+	tags: [&#39;snapshot&#39;]
+}
+```
+
+```tsx
+export const MyStory = {
+	// Enable image snapshot for this story
+	tags: [&#39;snapshot&#39;],
+	// ...
+}
+```
+
+You can disable snapshot with the `!snapshot` tag, much like `!test`.
+
+```tsx
+export const MyStory = {
+	// Disable image snapshot for this story
+	tags: [&#39;!snapshot&#39;],
+	// ...
+}
+```
+
+Note that since they are captured during test,
+if you set `tags: [&#39;!test&#39;]` to disable testing,
+no snapshot will be taken either.
+
+You can also provide additional tags, which you will receive when you use the theme preset:
+
+```tsx
+export const MyStory = {
+	tags: [&#39;snapshot&#39;, &#39;skip-dark&#39;],
+	// ...
+}
+
+// in vitest.setup.ts
+vis.setup({
+	auto: {
+		async dark({ tags }) {
+			if (tags.includes(&#39;skip-dark&#39;)) return false
+			document.body.classList.add(&#39;dark&#39;)
+		}
+	}
+})
+```
+
+If you want to customize the snapshot options for the automatic snapshot,
+you can provide options using Storybook parameters.
+`defineAutoSnapshotParam()` is a helper function to provide autocompletion:
+
+```tsx
+import { defineAutoSnapshotParam } from &#39;storybook-addon-vis&#39;
+
+export const MyStory = {
+	parameters: defineAutoSnapshotParam({
+		failureThreshold: 70,
+	})
+	// ...
+}
+```
+
+## Usage - manual snapshot
+
+Besides automatic snapshot, you can capture image snapshot manually.
+
+```tsx
+import { expect } from &#39;@storybook/test&#39;
+
+// `page` and the like are proxies of `@vitest/browser/context` to work within storybook
+import { page } from &#39;storybook-addon-vis&#39;
+
+export const PageSnapshot = {
+	// typically you want to disable automatic snapshot when using manual snapshot
+	// but you can use both at the same time.
+	tags: [&#39;!snapshot&#39;],
+	async play({ canvasElement }) {
+		await expect(canvasElement).toMatchImageSnapshot(/* options */)
+	}
+}
+
+export const ElementSnapshot = {
+	// typically you want to disable automatic snapshot when using manual snapshot
+	// but you can use both at the same time.
+	tags: [&#39;!snapshot&#39;],
+	async play({ canvas }) {
+		const element = await canvas.getByTestid(&#39;subject&#39;)
+		await expect(element).toMatchImageSnapshot(/* options */)
+	}
+}
+```
+
+## Usage - has image snapshot
+
+While less common, you can also check if a snapshot exists:
+
+```tsx
+import { hasImageSnapshot } from &#39;storybook-addon-vis&#39;
+
+export const HasImageSnapshot = {
+	tags: [&#39;!snapshot&#39;],
+	loaders: [async () =&gt; ({ hasImageSnapshot: await hasImageSnapshot(/* options */) })],
+	render(_, { loaded: { hasImageSnapshot } }) {
+		return &lt;div data-testid=&quot;subject&quot;&gt;Has snapshot: {String(hasImageSnapshot)}&lt;/div&gt;
+	},
+	async play({ canvas, loaded: { hasImageSnapshot } }) {
+		const subject = canvas.getByTestId(&#39;subject&#39;)
+		if (!hasImageSnapshot) {
+			await expect(subject).toMatchImageSnapshot()
+			return
+		}
+
+		// This will only execute in Vitest
+		await expect(subject)
+			.toMatchImageSnapshot()
+			.then(
+				() =&gt; {
+					throw new Error(&#39;Should not reach&#39;)
+				},
+				(error) =&gt; {
+					expect(error.message).toMatch(/Expected image to match but was differ by \d+ pixels./)
+				},
+			)
+	},
+}
+```
+
+This is useful when you are performing some negative test.
+
+
+
+## Usage - CSF Next preview addon
+
+The default export of `storybook-addon-vis`, `addonVis()`, is the preview addon for CSF Next.
+Pass it to `definePreview({ addons: [addonVis({ auto: true })] })`.
+
+## Usage - tag helper
+
+`isSnapshotEnabled(tags)` applies the tag rule: the last of `snapshot` and `!snapshot` wins, and no tag means no snapshot.
+
+## Usage - Vis panel server hook
+
+`storybook-addon-vis/preset` exports `experimental_serverChannel`, which Storybook calls so that the Vis panel can read the snapshot images.
+You do not call it yourself.
+
+## Usage - custom browser commands
+
+`commands` is a proxy of `commands` from `vitest/browser`.
+Use it to call [custom browser commands](https://vitest.dev/api/browser/commands.html) from a story.
+Like `page`, it is safe to import in a plain Storybook preview, where its commands are `undefined`.
+
+```tsx
+import { commands } from &#39;storybook-addon-vis&#39;
+
+export const WithCommand = {
+	async play() {
+		await commands.myCommand?.()
+	}
+}
+```
+
+## Usage - Chrome DevTools Protocol
+
+`cdp` is a proxy of `cdp()` from `vitest/browser`.
+Importing `vitest/browser` directly in a story breaks the story in a plain Storybook preview,
+where the module throws on import; the proxy loads it only during a Vitest browser run.
+
+Use it to read what the browser computes, such as the accessible name and description Chromium exposes to screen readers:
+
+```tsx
+import { cdp } from &#39;storybook-addon-vis&#39;
+
+export const AccessibleName = {
+	async play() {
+		const session = cdp()
+		await session.send(&#39;Accessibility.enable&#39;)
+		const { nodes } = await session.send(&#39;Accessibility.getFullAXTree&#39;)
+		// assert on nodes
+	}
+}
+```
+
+CDP is available only with the Playwright provider on Chromium.
+Calling `cdp()` outside a Vitest browser run throws, so keep such tests in Vitest.
+## Troubleshooting
+
+&gt; Internal server error: Failed to resolve import &quot;pathe&quot;
+
+This is likely [a compatibility issue with `pnpm` and `vite` in monorepo](https://discord.com/channels/917386801235247114/1305110710229008435/1305325581839368202).
+
+To work around this, you can add [`shamefully-hoist`](https://pnpm.io/npmrc#shamefully-hoist) to your `.npmrc`:
+
+```sh
+# .npmrc
+
+shamefully-hoist=true
+```
+
+or hoist the `pathe` package:
+
+```sh
+# .npmrc
+
+hoist-pattern[] = pathe
+```
+
+&gt; It takes empty snapshots on Vitest tests
+
+If you are using Storybook 8.5 and using the workaround to run both stories and tests [as described here](https://github.com/storybookjs/storybook/issues/30307),
+Storybook are also transforming the tests as if they are stories.
+That causes it to inject elements into the DOM and this addon detect that as some rendering by your tests,
+thus taking an image snapshot.
+
+Since it is a bug to be addressed soon,
+please disable the snapshots for your tests by adding a `beforeAll` hook:
+
+```ts
+import { setAutoSnapshotOptions } from &#39;storybook-addon-vis&#39;
+import { beforeAll } from &#39;vitest&#39;
+
+beforeAll(() =&gt; setAutoSnapshotOptions(false))
+```
+
+[storybook-addon-vis]: https://www.npmjs.com/package/storybook-addon-vis
+[storybook-vitest-addon]: https://storybook.js.org/docs/writing-tests/integrations/vitest-addon
+[storybook]: https://storybook.js.org
+[vitest]: https://vitest.dev/
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Releases/Migrating to 1.0</h2>
+      <div class="badges">
+        
+        <label for="doc-5-releases-migrating-to-1-0-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/releases/migrate_to_1.0.mdx">releases-migrating-to-1-0--docs · ./src/releases/migrate_to_1.0.mdx</div>
+    <div># Migrating to 1.0 [storybook-addon-vis][storybook-addon-vis] 1.0 has made some major impr...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-5-releases-migrating-to-1-0-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &quot;@storybook/addon-docs/blocks&quot;;
+
+&lt;Meta title=&quot;Releases/Migrating to 1.0&quot; /&gt;
+
+# Migrating to 1.0
+
+[storybook-addon-vis][storybook-addon-vis] 1.0 has made some major improvements over the previous version. Along with the new features, there are some breaking changes.
+
+
+🗒️ [storybook-addon-vis][storybook-addon-vis] 1.0 supports Storybook 8.
+For Storybook 9, please use 2.x.
+
+⚠️ Snapshot folder structure customization has changed.
+
+In previous version,
+you can customize the snapshot folder structure with the `snapshotRootDir`, `customizeSnapshotSubpath`, and `customizeSnapshotId` options to the `storybookVis` function.
+
+In 1.0,
+the options are changed to `snapshotRootDir`, `snapshotSubpath`, and `snapshotKey`.
+
+The biggest change is that the `snapshotKey` now only allows you to specify a string that is used at the end of the snapshot file name.
+See [`vitest-plugin-vis`](https://github.com/repobuddy/visual-testing?tab=readme-ov-file#customizing-snapshot-path) for more details.
+
+⚠️ `storybook-addon-vis/preview` is moved to `storybook-addon-vis/vitest-setup`.
+
+In previous version,
+you import the `visAnnotations` from `storybook-addon-vis/preview` and add it to your `vitest.setup.ts`, and use the `vis` object from `storybook-addon-vis/vitest-setup` to add the preset:
+
+```ts
+import * as visAnnotations from &#39;storybook-addon-vis/preview&#39;
+import { vis } from &#39;storybook-addon-vis/vitest-setup&#39;
+
+const project = setProjectAnnotations([
+	visAnnotations, // add this
+	projectAnnotations
+])
+
+vis.presets.enable()
+```
+
+In 1.0,
+they are combined:
+
+```ts
+import { vis, visAnnotations } from &#39;storybook-addon-vis/vitest-setup&#39;
+
+const project = setProjectAnnotations([
+	visAnnotations, // add this
+	projectAnnotations
+])
+
+vis.setup()
+```
+
+[storybook-addon-vis]: https://www.npmjs.com/package/storybook-addon-vis
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Releases/Migrating to 3.0</h2>
+      <div class="badges">
+        
+        <label for="doc-6-releases-migrating-to-3-0-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/releases/migrate_to_3.0.mdx">releases-migrating-to-3-0--docs · ./src/releases/migrate_to_3.0.mdx</div>
+    <div># Migrating to 3.0 [storybook-addon-vis][storybook-addon-vis] 3.0.0 supports Storybook 10....</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-6-releases-migrating-to-3-0-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &quot;@storybook/addon-docs/blocks&quot;
+
+&lt;Meta title=&quot;Releases/Migrating to 3.0&quot; /&gt;
+
+# Migrating to 3.0
+
+[storybook-addon-vis][storybook-addon-vis] 3.0.0 supports Storybook 10.
+
+The API remains the same as v2.0.0.
+
+If you are migrating to use CSF Next, follow the [Basic Setup for CSF Next](?path=/docs/overview--docs#basic-setup-for-csf-next) guide.
+
+[storybook-addon-vis]: https://www.npmjs.com/package/storybook-addon-vis
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Reviewing Failures with Agents</h2>
+      <div class="badges">
+        
+        <label for="doc-7-reviewing-failures-with-agents-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/reviewing_failures_with_agents.mdx">reviewing-failures-with-agents--docs · ./src/reviewing_failures_with_agents.mdx</div>
+    <div># Reviewing Failures with Agents When an image snapshot fails, a coding agent often opens ...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-7-reviewing-failures-with-agents-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &quot;@storybook/addon-docs/blocks&quot;
+
+&lt;Meta title=&quot;Reviewing Failures with Agents&quot; /&gt;
+
+# Reviewing Failures with Agents
+
+When an image snapshot fails, a coding agent often opens the baseline and the result and compares them.
+Images are the most expensive input an agent reads.
+This page shows what each view costs and the order in which an agent should look.
+
+In short: read the error message, then open the review image instead of the full images.
+When the message says the review image is not cropped, open the Actual or Difference image instead: they cost less.
+
+## What a failure gives you
+
+A failed `toMatchImageSnapshot` throws a message like this:
+
+```
+Snapshot `button/primary` mismatched
+
+Expected image to match but was differ by 133 pixels.
+
+Options:    failureThreshold: 0 pixels
+            comparisonMethod: pixel
+
+Expected:   ./__vis__/linux/__baselines__/button.stories.tsx/primary.png
+Actual:     ./__vis__/linux/__results__/button.stories.tsx/primary.png
+Difference: ./__vis__/linux/__diffs__/button.stories.tsx/primary.png
+Changed:    1 region: 106x37 at (0,0)
+Review:     ./__vis__/linux/__diffs__/button.stories.tsx/primary.review.png (baseline, result, diff of each region)
+```
+
+When the two images have different sizes, the message also says
+`The image size changed from 1280x720 to 333x720.`
+
+The message is text and costs little.
+It tells the agent how much changed, whether the layout changed size, where each changed region is, and where the images are.
+
+The `Changed:` line lists each changed region as `&lt;width&gt;x&lt;height&gt; at (&lt;x&gt;,&lt;y&gt;)`.
+The plugin finds the changed pixels, grows them by 16 px, and turns each connected area into one region.
+Anti-aliasing differences are not counted.
+
+The review image places, for each region, the Expected crop, the Actual crop, and a diff crop next to each other.
+The diff crop shows the baseline in gray at full contrast with the changed pixels in red,
+so small text in the changed area stays readable.
+
+Cropping does not help when the image size changed, there are more than 5 regions,
+the regions cover more than half of the image, or no region is found.
+The review image then places the whole Expected, Actual, and diff side by side, and the `Review:` line says why:
+
+```
+Review:     ./__vis__/linux/__diffs__/button.stories.tsx/primary.review.png (baseline, result, diff of the whole image; not cropped, the image size changed)
+```
+
+The whole-image review is for a person browsing the `__diffs__` folder.
+It holds three full images, so an agent spends fewer tokens on the Actual or Difference image alone.
+`reviewImage: &#39;full&#39;` writes the whole-image review for every failure.
+
+The regions are also written next to the diff, as `primary.regions.json`:
+`{ &quot;width&quot;: 1280, &quot;height&quot;: 720, &quot;regions&quot;: [{ &quot;x&quot;: 0, &quot;y&quot;: 0, &quot;width&quot;: 106, &quot;height&quot;: 37 }] }`.
+Tools and UIs read this file to zoom to the changes; an agent gets the same data from the `Changed:` line.
+
+The Difference image is made by [pixelmatch](https://github.com/mapbox/pixelmatch) with its default colors:
+
+- red pixels are pixels that changed.
+- yellow pixels are anti-aliasing differences. They do not count toward the failure.
+- gray is the baseline, faded, for context.
+
+The faded baseline makes small text hard to read in the Difference image.
+It shows where the change is, not always what it is.
+
+## What each view costs
+
+Claude reads an image in 28 × 28 pixel patches, and each patch is one token:
+`⌈width / 28⌉ × ⌈height / 28⌉`, after the image is scaled down to fit the model&#39;s limit
+(2576 px on the long edge and 4784 tokens on current models).
+See [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) in the Claude docs.
+Other models count image tokens differently, but most charge more for larger images.
+
+For the 1280 × 720 page above, where a 106 × 37 area changed:
+
+&lt;table&gt;
+	&lt;thead&gt;
+		&lt;tr&gt;&lt;th&gt;What the agent opens&lt;/th&gt;&lt;th&gt;Image tokens&lt;/th&gt;&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+		&lt;tr&gt;&lt;td&gt;Expected and Actual&lt;/td&gt;&lt;td&gt;2,392&lt;/td&gt;&lt;/tr&gt;
+		&lt;tr&gt;&lt;td&gt;Difference only&lt;/td&gt;&lt;td&gt;1,196&lt;/td&gt;&lt;/tr&gt;
+		&lt;tr&gt;&lt;td&gt;Review image (106 × 119)&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+
+The Difference image is the same size as each snapshot, so it always costs half of the pair.
+The review image holds only the changed region, three times, so its cost follows the size of the change, not of the page.
+
+Across 109 failing comparisons from this repository (see [How this was measured](#how-this-was-measured)):
+
+&lt;table&gt;
+	&lt;thead&gt;
+		&lt;tr&gt;
+			&lt;th&gt;What the agent opens&lt;/th&gt;
+			&lt;th&gt;Full pages (66)&lt;/th&gt;
+			&lt;th&gt;Components (39)&lt;/th&gt;
+			&lt;th&gt;Size changed (4)&lt;/th&gt;
+		&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+		&lt;tr&gt;&lt;td&gt;Expected and Actual&lt;/td&gt;&lt;td&gt;79,396&lt;/td&gt;&lt;td&gt;28,902&lt;/td&gt;&lt;td&gt;6,032&lt;/td&gt;&lt;/tr&gt;
+		&lt;tr&gt;&lt;td&gt;Difference only&lt;/td&gt;&lt;td&gt;39,698 (2.0× less)&lt;/td&gt;&lt;td&gt;14,451 (2.0× less)&lt;/td&gt;&lt;td&gt;4,784 (1.3× less)&lt;/td&gt;&lt;/tr&gt;
+		&lt;tr&gt;&lt;td&gt;Review image, or the fallback below when it is not cropped&lt;/td&gt;&lt;td&gt;667 (119× less)&lt;/td&gt;&lt;td&gt;350 (83× less)&lt;/td&gt;&lt;td&gt;3,016 (2.0× less)&lt;/td&gt;&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+
+Three things stand out:
+
+- The plugin wrote a cropped review image for 101 of the 109 comparisons: all 66 full pages and 35 of the 39 components.
+  The largest one costs 20 tokens.
+- It did not crop 4 components because the change covers 84% of an 86 × 36 image.
+  The agent opens the Difference image instead, which costs 8 tokens each.
+- It did not crop all 4 size changes. The Difference image is padded to the larger image and most of it shows the padding,
+  so the agent opens only the Actual image.
+
+## What the agent should do
+
+**1. Read the error message first.**
+It gives the pixel count, any size change, the changed regions, and the image paths.
+
+**2. Open the review image.**
+For each region, it shows Expected, Actual, and the changed pixels in red, side by side.
+Do not open the full Expected, Actual, or Difference images unless the review image leaves the question open.
+
+**3. If the message says the review image is not cropped, read why, and open one full image instead.**
+
+- The image size changed: open only the Actual image.
+  A size change means the layout changed, and the Actual image shows the new layout.
+- Too many regions, or the regions cover most of the image: open the Difference image.
+  Note where the red pixels are, then open Expected and Actual only if the Difference image does not show what changed.
+
+**4. If there is no `Review:` line, the review image is turned off (`reviewImage: false`).**
+The `Changed:` line still gives each region.
+Crop Expected and Actual to those regions with any image tool the environment has, and open the crops,
+for example `magick primary.png -crop 106x37+0+0 +repage primary.crop.png`.
+
+**5. Decide what the change is.**
+Update the baseline (run the tests with `-u`) only when the change is what the task intended.
+If the content is the same and only the edges of text or shapes differ, it is rendering drift
+(fonts, operating system, browser). Report it instead of updating the baseline.
+Anything else is a regression to fix or report.
+
+## Add it to your agent instructions
+
+Paste this into your `AGENTS.md`, `CLAUDE.md`, or similar file:
+
+```md
+## Image snapshot failures
+
+When a `toMatchImageSnapshot` assertion fails:
+
+1. Read the error message first. It gives the pixel difference, any size change,
+   the changed regions (`Changed:`), and the image paths.
+2. Open the review image (`Review:`), not the full images.
+   For each region it shows Expected, Actual, and the changed pixels in red.
+3. If the message says the review image is not cropped:
+   - the image size changed: open only the Actual image.
+   - otherwise: open the Difference image. Red pixels changed.
+     Yellow pixels are anti-aliasing and do not count.
+4. Update the baseline (`-u`) only when the change is what the task intended.
+   Report anything else.
+```
+
+## Turning the review image off
+
+The review image is on by default.
+Set `reviewImage: false` in [`vis()`](https://github.com/repobuddy/visual-testing/blob/main/packages/vitest-plugin-vis/src/config/vis.mdx)
+or in a `toMatchImageSnapshot()` call to not write it.
+The regions file and the `Changed:` line are still written.
+
+## How this was measured
+
+The image pairs come from this repository&#39;s committed baselines:
+
+- 116 tests that have both a `linux` and a `win32` baseline.
+  The Linux image is the baseline and the Windows image is the result.
+  107 of them differ, mostly in how text is rendered.
+- 2 baselines that a commit changed in place, where the image size changed.
+
+The groups in the table are: size changed, when the two images differ in size;
+full pages, 1280 px wide; and components, everything else.
+
+For each pair, the script pads both images to the same size, as this plugin does,
+and runs the plugin&#39;s own code to compare them with default options,
+find the changed regions, decide whether to crop the review image, and build the cropped one.
+It then computes the token cost of each view with the formula above.
+The 9 identical pairs are left out.
+
+To reproduce, run from the repository root:
+
+```sh
+node scripts/measure_diff_tokens.mjs . &lt;out-dir&gt;
+```
+
+It writes `results.json` and every image it measured, with the review images and region files, to `&lt;out-dir&gt;`.
+See [`scripts/measure_diff_tokens.mjs`](https://github.com/repobuddy/visual-testing/blob/main/scripts/measure_diff_tokens.mjs).
+
+Limits of this measurement:
+
+- The token counts are computed from Anthropic&#39;s published formula, not read from API usage.
+- It measures cost, not whether the agent reaches the right decision from each view.
+- Most of the changes are small text-rendering differences, and every comparison has one changed region.
+  A change that spreads across a page gives a larger review image, or an uncropped one.
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+    </div>
+    
+  </div>
+</main>
+</body>
+</html>  
