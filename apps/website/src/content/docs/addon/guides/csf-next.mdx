@@ -100,9 +100,8 @@ export default definePreview({
 Leave `auto` as an object, not `true`, so no story gets the `snapshot` tag by default.
 Add `tags: ['snapshot']` to the stories, or to the meta, that take snapshots.
 
-Keep the Vitest setup file free of `vis.setup()` and of `setAutoSnapshotOptions()` in `beforeEach`.
-The first adds a second set of images.
-The second overrides the `snapshot` tag of every story, as [`visAnnotations`](/visual-testing/addon/reference/vis-annotations/#what-it-does) describes.
+Keep the Vitest setup file free of `vis.setup()`: it adds a second set of images.
+A `setAutoSnapshotOptions()` call in a Vitest `beforeEach` does not override the `snapshot` tag, as [`visAnnotations`](/visual-testing/addon/reference/vis-annotations/#what-it-does) describes.
 Why the order of `addons` matters is described in [`addonVis`](/visual-testing/addon/reference/addon-vis/#things-to-know).
 
 The theme functions, and how to skip one for a story, are described in [Themes](/visual-testing/addon/guides/themes/).

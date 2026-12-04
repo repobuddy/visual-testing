@@ -26,26 +26,32 @@ It has one `beforeEach` hook.
 In a Vitest browser run the hook:
 
 1. adds the `toMatchImageSnapshot` matcher to `expect` once,
-2. calls [`setAutoSnapshotOptions`](/visual-testing/plugin/reference/set-auto-snapshot-options/) with
-   - `enable`, from the story tags (see [`isSnapshotEnabled`](/visual-testing/addon/reference/is-snapshot-enabled/)),
-   - the story's `parameters.snapshot` (see [`defineAutoSnapshotParam`](/visual-testing/addon/reference/define-auto-snapshot-param/)),
-   - the `tags` of the story,
-   - and `meta.vis` of the running Vitest test.
-
-A later entry overrides an earlier one.
-So `meta.vis` of the Vitest test wins over the story tags and `parameters.snapshot`.
+2. calls [`setAutoSnapshotOptions`](/visual-testing/plugin/reference/set-auto-snapshot-options/) with options resolved from the story and from `meta.vis` of the running Vitest test.
 
 `meta.vis` holds whatever `setAutoSnapshotOptions()` set on the test before the story ran, such as in a `beforeEach` of `vitest.setup.ts`.
-A reset there turns off every tagged story:
+The story wins over it:
+
+- `enable` comes from the story's `parameters.snapshot.enable` (see [`defineAutoSnapshotParam`](/visual-testing/addon/reference/define-auto-snapshot-param/)).
+  If that is not set, it comes from the story's `snapshot` and `!snapshot` tags (see [`isSnapshotEnabled`](/visual-testing/addon/reference/is-snapshot-enabled/)).
+  Only if the story has neither does `meta.vis.enable` apply. The default is `false`.
+- Any other option, such as `failureThreshold` or `timeout`, comes from `parameters.snapshot` if it sets that option, and from `meta.vis` otherwise.
+- `tags` is always the tags of the story.
+
+So a reset in a Vitest `beforeEach` does not turn off the tagged stories:
 
 ```ts
 // vitest.setup.ts
-beforeEach(() => setAutoSnapshotOptions(false)) // overrides the `snapshot` tag of every story
+beforeEach(() => setAutoSnapshotOptions(false)) // stories tagged `snapshot` still take snapshots
 ```
 
-The stories keep their `snapshot` tag and the tests pass, but no image is written or compared.
-Do not call `setAutoSnapshotOptions()` in a Vitest `beforeEach` unless you mean to override the tags.
-To change the options of one story, call it in the story's own `beforeEach` or `play`, which run after this hook.
+It still applies to stories without a `snapshot` or `!snapshot` tag.
+
+To turn off snapshots for a story, tag it `!snapshot` or set `parameters.snapshot.enable` to `false`.
+To force options on one story whatever its tags, call `setAutoSnapshotOptions()` in the story's own `beforeEach` or `play`, which run after this hook.
+
+:::note[Changed in version 5]
+Before version 5, `meta.vis` won over the story tags and `parameters.snapshot`, so a `setAutoSnapshotOptions(false)` in a Vitest `beforeEach` turned off every tagged story.
+:::
 
 Outside a Vitest browser run, such as in the Storybook UI, the hook does nothing.
 
