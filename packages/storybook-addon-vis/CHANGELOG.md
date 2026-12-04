@@ -1,5 +1,74 @@
 # CHANGE LOG
 
+## 5.0.0
+
+### Major Changes
+
+- [#1069](https://github.com/repobuddy/visual-testing/pull/1069) [`a824627`](https://github.com/repobuddy/visual-testing/commit/a824627ffce72bf3c95003f36f6e1e0cc48d0a5b) Thanks [@unional](https://github.com/unional)! - The `snapshot` tag and `parameters.snapshot` now win over the `meta.vis` that a Vitest hook sets before the story runs ([#1063](https://github.com/repobuddy/visual-testing/issues/1063)).
+  
+  Before, `visAnnotations` spread the Vitest test's `meta.vis` last, so `beforeEach(() => setAutoSnapshotOptions(false))` in `vitest.setup.ts` silently turned off every story tagged `snapshot`.
+  Now the options resolve this way:
+  
+  - `enable` comes from `parameters.snapshot.enable`, then from the `snapshot`/`!snapshot` tags. `meta.vis.enable` applies only to a story that sets neither.
+  - Any other option in `meta.vis`, such as `failureThreshold` or `timeout`, still applies unless `parameters.snapshot` sets the same option.
+  - `tags` is always the story's tags.
+  
+  **Migration.** If you call `setAutoSnapshotOptions()` in a Vitest `beforeEach` to force options on story tests:
+  
+  - To turn off snapshots for a story, tag it `!snapshot` (on the story, the meta, or the preview) or set `parameters.snapshot.enable` to `false`.
+  - To force an option that `parameters.snapshot` also sets, call `setAutoSnapshotOptions()` in the story's own `beforeEach` or `play`, which run after `visAnnotations`.
+
+- [#1057](https://github.com/repobuddy/visual-testing/pull/1057) [`9751933`](https://github.com/repobuddy/visual-testing/commit/975193386ac1da8f750e09017ff68a9a329614d2) Thanks [@unional](https://github.com/unional)! - Require Storybook 11. The `storybook` and `@storybook/addon-vitest` peer ranges are now `^11.0.0`; Storybook 10 is no longer supported.
+  
+  The Vis panel uses Storybook 11's manager APIs (`storybook/theming/emotion`, `ToggleButton`), and `toMatchImageSnapshot()` is typed on the `expect` from `storybook/test`.
+
+- [#1021](https://github.com/repobuddy/visual-testing/pull/1021) [`ddc71f6`](https://github.com/repobuddy/visual-testing/commit/ddc71f69889abe21ed660f53bdeb3a9d0ab5fcd9) Thanks [@unional](https://github.com/unional)! - The Vis panel now reads the snapshot folders the tests write to: the same `snapshotRootDir` and `snapshotSubpath` in `visProjects` resolve to the same folders as in `vis()` or `storybookVis()` ([#1001](https://github.com/repobuddy/visual-testing/issues/1001)).
+  
+  **Changed in `storybook-addon-vis`. Check your `visProjects` if you set these:**
+  
+  - A string `snapshotRootDir` now gets `<platform>` (CI) or `local` added, as in the plugin. `'__vis__'` now reads `__vis__/local` on your machine, not `__vis__`. If you listed a full folder such as `'__vis__/linux'`, return it from a function to keep reading it: `snapshotRootDir: () => '__vis__/linux'`.
+  - A `snapshotSubpath` function now receives the story path without the leading `./` (`src/button.stories.tsx`, not `./src/button.stories.tsx`), the same value the plugin passes. Remove any `./` handling from it.
+  - A `snapshotRootDir` function now receives the same fields as in the plugin. `rootDir` is `'__vis__'`. `projectName`, `browserName`, and `providerName` come from new optional fields of the same names on the `visProjects` entry. `screenshotFailures` and `screenshotDirectory` are `undefined`.
+  
+  The default config (`visProjects: [{}]`, or no `snapshotRootDir`) reads the same folders as before.
+  
+  `vitest-plugin-vis/server-utils` now exports `resolveSnapshotRootDirOption()`, `getSnapshotSubpath()`, and the `SnapshotRootDirContext` type, which the addon uses. `getSnapshotSubpath()` removes a leading `./` from the path.
+
+### Minor Changes
+
+- [#1071](https://github.com/repobuddy/visual-testing/pull/1071) [`d15e39d`](https://github.com/repobuddy/visual-testing/commit/d15e39d5a4a148ef78accac36fc58aed33535bf5) Thanks [@unional](https://github.com/unional)! - Add the `tests` option to `addonVis()` to snapshot only the story, not its `story.test()` child tests ([#1065](https://github.com/repobuddy/visual-testing/issues/1065)).
+  
+  ```ts
+  addonVis({ auto: true, tests: false })
+  ```
+  
+  A child test that sets `parameters.snapshot.enable: true` still takes its snapshot.
+  A `snapshot` tag on a child test does not turn it back on, because the child test inherits the `snapshot` tag of its story.
+  The option relies on the `test-fn` tag that Storybook adds to each child test.
+  
+  `tests` defaults to `true`, so nothing changes unless you set it.
+
+- [#1070](https://github.com/repobuddy/visual-testing/pull/1070) [`a135aa0`](https://github.com/repobuddy/visual-testing/commit/a135aa0af80db566418cd8cd0ad6f74329a70771) Thanks [@unional](https://github.com/unional)! - Add the `reset` option to `addonVis()` and `vis.setup()` ([#1064](https://github.com/repobuddy/visual-testing/issues/1064)).
+  
+  The theme functions of `auto` leave the last theme applied, so the next test starts in it, and an `afterEach` hook that runs after the snapshots, such as the a11y check of `addonA11y()` listed before `addonVis()`, sees it. `reset` runs once after the last theme of each test that takes auto snapshots, even if a theme fails, and restores the page:
+  
+  ```ts
+  addonVis({
+  	auto: {
+  		light() { document.documentElement.classList.remove('dark') },
+  		dark() { document.documentElement.classList.add('dark') },
+  	},
+  	reset() { document.documentElement.classList.remove('dark') },
+  })
+  ```
+  
+  Without `reset`, nothing changes.
+
+### Patch Changes
+
+- Updated dependencies [[`a135aa0`](https://github.com/repobuddy/visual-testing/commit/a135aa0af80db566418cd8cd0ad6f74329a70771), [`6b83496`](https://github.com/repobuddy/visual-testing/commit/6b834962ced62bbeef603d9c1629d6d2a9eeb54a), [`ddc71f6`](https://github.com/repobuddy/visual-testing/commit/ddc71f69889abe21ed660f53bdeb3a9d0ab5fcd9)]:
+  - vitest-plugin-vis@6.0.0
+
 ## 4.8.0
 
 ### Minor Changes

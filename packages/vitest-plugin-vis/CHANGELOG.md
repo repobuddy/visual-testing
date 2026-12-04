@@ -1,5 +1,50 @@
 # vitest-plugin-vis
 
+## 6.0.0
+
+### Major Changes
+
+- [#1009](https://github.com/repobuddy/visual-testing/pull/1009) [`6b83496`](https://github.com/repobuddy/visual-testing/commit/6b834962ced62bbeef603d9c1629d6d2a9eeb54a) Thanks [@renovate](https://github.com/apps/renovate)! - Update `pixelmatch` to v8.
+  
+  pixelmatch 8 measures color difference with OKLab HyAB instead of YIQ.
+  The `diffOptions` API and the `threshold` range (0 to 1, default 0.1) are unchanged,
+  but the number of different pixels it counts changes.
+  A pixel comparison that passed before can now fail, or the other way around,
+  so review your failing snapshots after upgrading and update the baselines if the new result is correct.
+  
+  `threshold: 1` no longer ignores every change.
+  It now means the difference between black and white, and some color pairs (such as black on a saturated color) are further apart than that.
+
+### Minor Changes
+
+- [#1070](https://github.com/repobuddy/visual-testing/pull/1070) [`a135aa0`](https://github.com/repobuddy/visual-testing/commit/a135aa0af80db566418cd8cd0ad6f74329a70771) Thanks [@unional](https://github.com/unional)! - Add the `reset` option to `addonVis()` and `vis.setup()` ([#1064](https://github.com/repobuddy/visual-testing/issues/1064)).
+  
+  The theme functions of `auto` leave the last theme applied, so the next test starts in it, and an `afterEach` hook that runs after the snapshots, such as the a11y check of `addonA11y()` listed before `addonVis()`, sees it. `reset` runs once after the last theme of each test that takes auto snapshots, even if a theme fails, and restores the page:
+  
+  ```ts
+  addonVis({
+  	auto: {
+  		light() { document.documentElement.classList.remove('dark') },
+  		dark() { document.documentElement.classList.add('dark') },
+  	},
+  	reset() { document.documentElement.classList.remove('dark') },
+  })
+  ```
+  
+  Without `reset`, nothing changes.
+
+- [#1021](https://github.com/repobuddy/visual-testing/pull/1021) [`ddc71f6`](https://github.com/repobuddy/visual-testing/commit/ddc71f69889abe21ed660f53bdeb3a9d0ab5fcd9) Thanks [@unional](https://github.com/unional)! - The Vis panel now reads the snapshot folders the tests write to: the same `snapshotRootDir` and `snapshotSubpath` in `visProjects` resolve to the same folders as in `vis()` or `storybookVis()` ([#1001](https://github.com/repobuddy/visual-testing/issues/1001)).
+  
+  **Changed in `storybook-addon-vis`. Check your `visProjects` if you set these:**
+  
+  - A string `snapshotRootDir` now gets `<platform>` (CI) or `local` added, as in the plugin. `'__vis__'` now reads `__vis__/local` on your machine, not `__vis__`. If you listed a full folder such as `'__vis__/linux'`, return it from a function to keep reading it: `snapshotRootDir: () => '__vis__/linux'`.
+  - A `snapshotSubpath` function now receives the story path without the leading `./` (`src/button.stories.tsx`, not `./src/button.stories.tsx`), the same value the plugin passes. Remove any `./` handling from it.
+  - A `snapshotRootDir` function now receives the same fields as in the plugin. `rootDir` is `'__vis__'`. `projectName`, `browserName`, and `providerName` come from new optional fields of the same names on the `visProjects` entry. `screenshotFailures` and `screenshotDirectory` are `undefined`.
+  
+  The default config (`visProjects: [{}]`, or no `snapshotRootDir`) reads the same folders as before.
+  
+  `vitest-plugin-vis/server-utils` now exports `resolveSnapshotRootDirOption()`, `getSnapshotSubpath()`, and the `SnapshotRootDirContext` type, which the addon uses. `getSnapshotSubpath()` removes a leading `./` from the path.
+
 ## 5.7.0
 
 ### Minor Changes
