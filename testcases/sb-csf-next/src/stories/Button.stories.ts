@@ -2,7 +2,7 @@
  * Keep this file in CSF Next format to test the Storybook CSF Next support.
  */
 
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import preview from '#.storybook/preview'
 
 import { Button } from './Button.tsx'
@@ -64,5 +64,19 @@ export const SnapshotSubject = meta.story({
 	parameters: { snapshot: { subject: 'button', timeout: 2000 } },
 	args: {
 		label: 'P',
+	},
+})
+
+/**
+ * Runs after `SnapshotSubject`, whose theme `x` marks the page.
+ * The `reset` option of `addonVis()` removes the mark, so this story starts on a clean page.
+ * @see https://github.com/repobuddy/visual-testing/issues/1064
+ */
+export const AfterSnapshot = meta.story({
+	args: {
+		label: 'Button',
+	},
+	play: async () => {
+		await expect(document.documentElement.dataset['visTheme']).toBeUndefined()
 	},
 })

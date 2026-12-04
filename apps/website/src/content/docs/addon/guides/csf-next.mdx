@@ -77,7 +77,6 @@ import addonVis from 'storybook-addon-vis'
 
 export default definePreview({
 	addons: [
-		// Before addonA11y(): the a11y check then runs before the themes change the page.
 		addonVis({
 			auto: {
 				light() {
@@ -87,15 +86,19 @@ export default definePreview({
 					document.documentElement.classList.add('dark')
 				},
 			},
+			// Restores the page after the last theme.
+			reset() {
+				document.documentElement.classList.remove('dark')
+			},
 		}),
 		addonA11y(),
 	],
-	// The last theme stays applied after a story test. Reset it before the next one.
-	beforeEach() {
-		document.documentElement.classList.remove('dark')
-	},
 })
 ```
+
+`reset` runs after the last theme, so the next story test starts in the light theme.
+It also makes the order of `addons` safe: the a11y check of `addonA11y()` sees the light theme whether it runs before or after the themes.
+Without `reset`, the last theme stays applied. Then reset it in a preview-level `beforeEach`, and list `addonVis()` before `addonA11y()` so the a11y check runs before the themes change the page.
 
 Leave `auto` as an object, not `true`, so no story gets the `snapshot` tag by default.
 Add `tags: ['snapshot']` to the stories, or to the meta, that take snapshots.

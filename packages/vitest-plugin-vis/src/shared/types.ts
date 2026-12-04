@@ -251,6 +251,31 @@ export type SetupVisOptions<GM extends Record<string, any> | unknown = unknown> 
 				  ) => Promise<boolean> | Promise<void> | boolean | void)
 		  >
 	/**
+	 * Restores the page after the auto snapshots of a test.
+	 *
+	 * The theme functions of `auto` change the page and leave the last theme applied.
+	 * `reset` runs once after them, so the next test, and any `afterEach` hook that runs later,
+	 * sees the page in its default state.
+	 * It receives the same options as the theme functions.
+	 * It does not run for a test that takes no auto snapshot.
+	 *
+	 * @example
+	 * ```ts
+	 * vis.setup({
+	 *   auto: {
+	 *     light() { document.documentElement.classList.remove('dark') },
+	 *     dark() { document.documentElement.classList.add('dark') },
+	 *   },
+	 *   reset() { document.documentElement.classList.remove('dark') },
+	 * })
+	 * ```
+	 */
+	reset?:
+		| (<C extends ComparisonMethod, M extends Record<string, any> | unknown = unknown>(
+				options: SnapshotMeta<C> & M & GM,
+		  ) => Promise<void> | void)
+		| undefined
+	/**
 	 * Default {@link ToMatchImageSnapshotOptions#createMissingBaseline} for auto snapshots.
 	 *
 	 * @default false

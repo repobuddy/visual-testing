@@ -77,6 +77,32 @@ vis.setup({
 
 Set the field in a test with `setAutoSnapshotOptions({ skipDark: true })`.
 
+## Restore the page after the last theme
+
+The handlers leave the last theme applied, so the next test starts in it.
+Pass `reset` to restore the page after the snapshots of each test:
+
+```ts
+vis.setup({
+	auto: {
+		light() {
+			document.documentElement.classList.remove('dark')
+		},
+		dark() {
+			document.documentElement.classList.add('dark')
+		},
+	},
+	reset() {
+		document.documentElement.classList.remove('dark')
+	},
+})
+```
+
+`reset` runs once after the last handler, even if a handler throws.
+It receives the same options as the handlers.
+It does not run for a test that takes no auto snapshot.
+The plugin cannot tell what the default state of the page is, so without `reset` it leaves the page as the last handler set it.
+
 ## Name themes
 
 A theme name is also the snapshot key, so it cannot contain a dash.
@@ -102,5 +128,6 @@ Theme `theme2` failed: theme2 failed
 | Option | Page |
 | ------ | ---- |
 | `auto` as an object, a function or `true` | [`vis` setup](/visual-testing/plugin/reference/setup/vis/) |
+| `reset` to restore the page after the last theme | [`vis` setup](/visual-testing/plugin/reference/setup/vis/) |
 | `createMissingBaseline` as a default for all themes | [`vis` setup](/visual-testing/plugin/reference/setup/vis/) |
 | `setAutoSnapshotOptions()` fields passed to a handler | [`setAutoSnapshotOptions`](/visual-testing/plugin/reference/set-auto-snapshot-options/) |

@@ -233,6 +233,89 @@ describe('matchPerTheme', () => {
 		setAutoSnapshotOptions({ enable: false })
 	})
 
+	it('runs `reset` once after the last theme', async ({ expect }) => {
+		const calls: string[] = []
+		const fakeExpect = () => ({
+			toMatchImageSnapshot: async () => {
+				calls.push('snapshot')
+			},
+		})
+		const matcher = autoSnapshotMatcher(commands, fakeExpect)
+		await render(<div data-testid="subject">hello</div>)
+
+		setAutoSnapshotOptions(true)
+		await matcher.createMatcher(
+			{
+				light: () => {
+					calls.push('light')
+				},
+				dark: () => {
+					calls.push('dark')
+				},
+			},
+			{
+				reset: (meta) => {
+					expect(meta).toMatchObject({ enable: true })
+					calls.push('reset')
+				},
+			},
+		)()
+
+		expect(calls).toEqual(['light', 'snapshot', 'dark', 'snapshot', 'reset'])
+		setAutoSnapshotOptions({ enable: false })
+	})
+
+	it('runs `reset` after a theme fails', async ({ expect }) => {
+		let reset = 0
+		const fakeExpect = () => ({ toMatchImageSnapshot: async () => {} })
+		const matcher = autoSnapshotMatcher(commands, fakeExpect)
+		await render(<div data-testid="subject">hello</div>)
+
+		setAutoSnapshotOptions(true)
+		await expect(() =>
+			matcher.createMatcher(
+				{
+					dark: () => {
+						throw new Error('dark failed')
+					},
+				},
+				{ reset: () => void reset++ },
+			)(),
+		).rejects.toThrow('dark failed')
+		expect(reset).toBe(1)
+		setAutoSnapshotOptions({ enable: false })
+	})
+
+	it('reports a failing `reset`', async ({ expect }) => {
+		const fakeExpect = () => ({ toMatchImageSnapshot: async () => {} })
+		const matcher = autoSnapshotMatcher(commands, fakeExpect)
+		await render(<div data-testid="subject">hello</div>)
+
+		setAutoSnapshotOptions(true)
+		await expect(() =>
+			matcher.createMatcher(
+				{ light: () => {} },
+				{
+					reset: () => {
+						throw new Error('reset failed')
+					},
+				},
+			)(),
+		).rejects.toThrow('reset failed')
+		setAutoSnapshotOptions({ enable: false })
+	})
+
+	it('does not run `reset` when the test takes no auto snapshot', async ({ expect }) => {
+		let reset = 0
+		const fakeExpect = () => ({ toMatchImageSnapshot: async () => {} })
+		const matcher = autoSnapshotMatcher(commands, fakeExpect)
+		await render(<div data-testid="subject">hello</div>)
+
+		setAutoSnapshotOptions({ enable: false })
+		await matcher.createMatcher({ light: () => {} }, { reset: () => void reset++ })()
+		expect(reset).toBe(0)
+	})
+
 	it('setAutoSnapshotOptions overrides the createMissingBaseline default of the matcher', async () => {
 		const received: Array<Record<string, any>> = []
 		const fakeExpect = () => ({
