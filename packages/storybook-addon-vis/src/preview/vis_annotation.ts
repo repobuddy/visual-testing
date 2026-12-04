@@ -3,8 +3,8 @@ import { expect } from 'storybook/test'
 import { setAutoSnapshotOptions } from 'vitest-plugin-vis'
 import { toMatchImageSnapshot } from '../client/expect/to_match_image_snapshot.ts'
 import { isVitestBrowser } from '../client/is_vitest_browser.ts'
-import { isSnapshotEnabled } from '../client/storybook/tags.ts'
 import { getCurrentTest } from '../client/vitest_proxy.ts'
+import { resolveAutoSnapshotOptions } from './resolve_auto_snapshot_options.ts'
 
 let extended = false
 
@@ -17,11 +17,6 @@ export const visAnnotations = {
 		}
 		const test = getCurrentTest()
 
-		setAutoSnapshotOptions({
-			enable: isSnapshotEnabled(ctx.tags),
-			...ctx.parameters?.snapshot,
-			tags: ctx.tags,
-			...test?.meta.vis,
-		})
+		setAutoSnapshotOptions(resolveAutoSnapshotOptions(ctx.tags, ctx.parameters?.snapshot, test?.meta.vis))
 	},
 } satisfies NamedOrDefaultProjectAnnotations<any>
