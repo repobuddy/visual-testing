@@ -4937,6 +4937,18 @@ This is useful when you are performing some negative test.
 
 The default export of `storybook-addon-vis`, `addonVis()`, is the preview addon for CSF Next.
 Pass it to `definePreview({ addons: [addonVis({ auto: true })] })`.
+Its options, `AddonVisOptions`, are those of `vis.setup()` plus `tests`.
+
+Each child test that `story.test()` adds takes its own snapshot.
+To snapshot only the story, pass `tests: false`:
+
+```ts
+addonVis({ auto: true, tests: false })
+```
+
+A child test that sets `parameters.snapshot.enable: true` still takes its snapshot.
+A `snapshot` tag on the child test does not, because the child test already inherits the `snapshot` tag of its story.
+`tests: false` relies on the `test-fn` tag that Storybook adds to each child test.
 
 ## Usage - tag helper
 
