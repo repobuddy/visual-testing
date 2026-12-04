@@ -28,21 +28,21 @@ The default is `{ auto: false }`.
 
 ## Options
 
-The options are those of [`vis.setup`](/visual-testing/plugin/reference/setup/vis/): `auto` (a boolean, a function, or an object of themes) and `createMissingBaseline`.
+The options are those of [`vis.setup`](/visual-testing/plugin/reference/setup/vis/): `auto` (a boolean, a function, or an object of themes), `reset` (restores the page after the last theme) and `createMissingBaseline`.
 
 ## What it does
 
 - With `auto: true`, it adds the `snapshot` tag to every story.
 - In a Vitest browser run, `beforeAll` prepares the matcher and turns automatic snapshot options on.
-- `afterEach` takes the snapshot, once per theme when `auto` is an object.
+- `afterEach` takes the snapshot, once per theme when `auto` is an object, then calls `reset` if you pass it.
 - It includes [`visAnnotations`](/visual-testing/addon/reference/vis-annotations/).
 
 It also registers `toMatchImageSnapshot` on `expect` when the module loads, so the matcher exists in Storybook dev mode.
 
 ## Things to know
 
-- Storybook runs the `afterEach` hooks of the preview addons in reverse order of `addons`. List `addonVis()` before an addon whose `afterEach` must see the page before the themes change it, such as `addonA11y()`.
-- The last theme stays applied after the snapshot. See [Themes](/visual-testing/addon/guides/themes/#things-to-know).
+- Storybook runs the `afterEach` hooks of the preview addons in reverse order of `addons`. An addon listed after `addonVis()`, such as `addonA11y()`, runs its `afterEach` before the themes change the page. An addon listed before it runs after the themes, and sees the last theme unless you pass `reset`.
+- The last theme stays applied after the snapshot unless you pass `reset`. See [Themes](/visual-testing/addon/guides/themes/#things-to-know).
 - Use `addonVis()` or [`vis.setup()`](/visual-testing/plugin/reference/setup/vis/) in a Vitest setup file, not both. Each registers its own `afterEach`, so a story gets the images of both, for example an extra image with the key `auto`.
 
 The [CSF Next guide](/visual-testing/addon/guides/csf-next/#themes) shows a themes setup that handles these.

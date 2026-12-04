@@ -24,7 +24,9 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 				string,
 				boolean | ((options: SnapshotMeta<C> & M & GM) => Promise<boolean> | Promise<void> | boolean | void)
 			>,
-			suiteDefaults?: Pick<SetupVisOptions<GM>, 'createMissingBaseline' | 'animations' | 'fullPage'> | undefined,
+			suiteDefaults?:
+				| Pick<SetupVisOptions<GM>, 'createMissingBaseline' | 'animations' | 'fullPage' | 'reset'>
+				| undefined,
 		) {
 			return async function matchImageSnapshot() {
 				const test = ctx.getCurrentTest()
@@ -32,6 +34,7 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 				const meta = extractAutoSnapshotOptions(test)
 				if (!shouldTakeSnapshot(meta)) return
 				const errors: Array<[string, Error]> = []
+				let resetError: Error | undefined
 				for (const themeId in themes) {
 					try {
 						await new Promise((a) => setTimeout(a, 10))
@@ -69,6 +72,17 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 						errors.push([themeId, error as Error])
 					}
 				}
+				if (suiteDefaults?.reset) {
+					try {
+						await suiteDefaults.reset(meta! as any)
+					} catch (error) {
+						resetError = error as Error
+					}
+				}
+				if (resetError) {
+					if (errors.length === 0) throw resetError
+					errors.push(['reset', resetError])
+				}
 				if (errors.length > 0) {
 					if (errors.length === 1) throw errors[0]![1]
 					const taskId = toTaskId(test!)
@@ -78,6 +92,7 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 
 					${errors
 						.map(([themeId, error]) => {
+							if (error === resetError) return `Reset failed: ${error.message}`
 							return `Theme \`${themeId}\` failed: ${error.message}`
 						})
 						.join('\n\n')}`,
@@ -89,9 +104,10 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 }
 
 export function toSuiteDefaults(
-	options: Pick<SetupVisOptions, 'createMissingBaseline' | 'animations' | 'fullPage'> | undefined,
+	options: Pick<SetupVisOptions<any>, 'createMissingBaseline' | 'animations' | 'fullPage' | 'reset'> | undefined,
 ) {
 	const defaults = {
+		...(options?.reset !== undefined ? { reset: options.reset } : {}),
 		...(options?.createMissingBaseline !== undefined ? { createMissingBaseline: options.createMissingBaseline } : {}),
 		...(options?.animations !== undefined ? { animations: options.animations } : {}),
 		...(options?.fullPage !== undefined ? { fullPage: options.fullPage } : {}),

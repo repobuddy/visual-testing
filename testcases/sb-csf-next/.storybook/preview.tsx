@@ -27,8 +27,13 @@ export default definePreview({
 		addonVis({
 			auto: {
 				x() {
-					return
+					document.documentElement.dataset['visTheme'] = 'x'
 				},
+			},
+			// Restores the page after the last theme (#1064).
+			// `Button.stories.ts` checks it in `AfterSnapshot`.
+			reset() {
+				delete document.documentElement.dataset['visTheme']
 			},
 			createMissingBaseline: true,
 		}),
