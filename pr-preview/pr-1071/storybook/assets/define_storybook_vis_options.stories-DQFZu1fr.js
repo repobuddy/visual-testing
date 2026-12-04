@@ -1,4 +1,4 @@
-import{a as e,n as t}from"./rolldown-runtime-Dxh6kD9_.js";import{ft as n}from"./iframe-C8u-TX7a.js";var r,i,a,o;function s(){return(s=t((()=>{r=e(n(),1),i={title:`.storybook/main/defineStorybookVisOptions`},a={render:()=>r.createElement(`pre`,null,`defineStorybookVisOptions({
+import{a as e,n as t}from"./rolldown-runtime-Dxh6kD9_.js";import{ft as n}from"./iframe-BdZQp0SB.js";var r,i,a,o;function s(){return(s=t((()=>{r=e(n(),1),i={title:`.storybook/main/defineStorybookVisOptions`},a={render:()=>r.createElement(`pre`,null,`defineStorybookVisOptions({
 	visProjects: [
 		{
 			snapshotRootDir: () => '__vis__/linux',

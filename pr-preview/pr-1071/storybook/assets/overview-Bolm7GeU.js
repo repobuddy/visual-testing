@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-C8u-TX7a.js";function o(e){let t={a:`a`,blockquote:`blockquote`,code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,h4:`h4`,li:`li`,ol:`ol`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`Overview`}),`
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-BdZQp0SB.js";function o(e){let t={a:`a`,blockquote:`blockquote`,code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,h4:`h4`,li:`li`,ol:`ol`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`Overview`}),`
 `,(0,c.jsx)(t.h1,{id:`storybook-visual-testing-addon`,children:`Storybook Visual Testing addon`}),`
 `,(0,c.jsxs)(t.p,{children:[(0,c.jsx)(t.a,{href:`https://www.npmjs.com/package/storybook-addon-vis`,rel:`nofollow`,children:`storybook-addon-vis`}),` allows you to perform self contained Visual Testing for `,(0,c.jsx)(t.a,{href:`https://storybook.js.org`,rel:`nofollow`,children:`Storybook`}),`.`]}),`
 `,(0,c.jsx)(t.p,{children:`The image snapshots are stored locally and are used to detect visual regressions.`}),`
@@ -450,7 +450,8 @@ export const HasImageSnapshot = {
 `,(0,c.jsx)(t.p,{children:`This is useful when you are performing some negative test.`}),`
 `,(0,c.jsx)(t.h2,{id:`usage---csf-next-preview-addon`,children:`Usage - CSF Next preview addon`}),`
 `,(0,c.jsxs)(t.p,{children:[`The default export of `,(0,c.jsx)(t.code,{children:`storybook-addon-vis`}),`, `,(0,c.jsx)(t.code,{children:`addonVis()`}),`, is the preview addon for CSF Next.
-Pass it to `,(0,c.jsx)(t.code,{children:`definePreview({ addons: [addonVis({ auto: true })] })`}),`.`]}),`
+Pass it to `,(0,c.jsx)(t.code,{children:`definePreview({ addons: [addonVis({ auto: true })] })`}),`.
+Its options, `,(0,c.jsx)(t.code,{children:`AddonVisOptions`}),`, are those of `,(0,c.jsx)(t.code,{children:`vis.setup()`}),` plus `,(0,c.jsx)(t.code,{children:`tests`}),`.`]}),`
 `,(0,c.jsxs)(t.p,{children:[`Each child test that `,(0,c.jsx)(t.code,{children:`story.test()`}),` adds takes its own snapshot.
 To snapshot only the story, pass `,(0,c.jsx)(t.code,{children:`tests: false`}),`:`]}),`
 `,(0,c.jsx)(t.pre,{children:(0,c.jsx)(t.code,{className:`language-ts`,children:`addonVis({ auto: true, tests: false })

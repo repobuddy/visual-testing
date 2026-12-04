@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-C8u-TX7a.js";function o(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`node/defineStorybookVisOptions`}),`
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-BdZQp0SB.js";function o(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`node/defineStorybookVisOptions`}),`
 `,(0,c.jsx)(t.h1,{id:`definestorybookvisoptions`,children:`defineStorybookVisOptions`}),`
 `,(0,c.jsx)(t.p,{children:`A helper function to configure options for Storybook Visual Testing addon.`}),`
 `,(0,c.jsx)(t.pre,{children:(0,c.jsx)(t.code,{className:`language-ts`,children:`// .storybook/main.ts

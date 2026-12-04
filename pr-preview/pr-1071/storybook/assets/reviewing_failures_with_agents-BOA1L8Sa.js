@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-C8u-TX7a.js";function o(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`Reviewing Failures with Agents`}),`
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-BdZQp0SB.js";function o(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`Reviewing Failures with Agents`}),`
 `,(0,c.jsx)(t.h1,{id:`reviewing-failures-with-agents`,children:`Reviewing Failures with Agents`}),`
 `,(0,c.jsx)(t.p,{children:`When an image snapshot fails, a coding agent often opens the baseline and the result and compares them.
 Images are the most expensive input an agent reads.

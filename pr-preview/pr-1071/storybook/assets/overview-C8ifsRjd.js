@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-C8u-TX7a.js";function o(e){let t={code:`code`,h1:`h1`,p:`p`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`node`}),`
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-BdZQp0SB.js";function o(e){let t={code:`code`,h1:`h1`,p:`p`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`node`}),`
 `,(0,c.jsx)(t.h1,{id:`storybook-addon-visnode`,children:(0,c.jsx)(t.code,{children:`storybook-addon-vis/node`})}),`
 `,(0,c.jsxs)(t.p,{children:[(0,c.jsx)(t.code,{children:`storybook-addon-vis/node`}),` provides functionality to configure the Storybook Visual Testing addon in the `,(0,c.jsx)(t.code,{children:`.storybook/main.ts`}),` file.`]}),`
 `,(0,c.jsxs)(t.p,{children:[(0,c.jsx)(t.code,{children:`.storybook/main.ts`}),` is run on the server side,
