@@ -78,7 +78,8 @@ The story wins over it:</p>
 <ul>
 <li><code dir="auto">enable</code> comes from the story’s <code dir="auto">parameters.snapshot.enable</code> (see <a href="/visual-testing/addon/reference/define-auto-snapshot-param/"><code dir="auto">defineAutoSnapshotParam</code></a>).
 If that is not set, it comes from the story’s <code dir="auto">snapshot</code> and <code dir="auto">!snapshot</code> tags (see <a href="/visual-testing/addon/reference/is-snapshot-enabled/"><code dir="auto">isSnapshotEnabled</code></a>).
-Only if the story has neither does <code dir="auto">meta.vis.enable</code> apply. The default is <code dir="auto">false</code>.</li>
+Only if the story has neither does <code dir="auto">meta.vis.enable</code> apply. The default is <code dir="auto">false</code>.
+With <a href="/visual-testing/addon/reference/addon-vis/#options"><code dir="auto">addonVis({ tests: false })</code></a>, a child test of <code dir="auto">story.test()</code> is off unless its <code dir="auto">parameters.snapshot.enable</code> is <code dir="auto">true</code>; its tags and <code dir="auto">meta.vis.enable</code> do not apply.</li>
 <li>Any other option, such as <code dir="auto">failureThreshold</code> or <code dir="auto">timeout</code>, comes from <code dir="auto">parameters.snapshot</code> if it sets that option, and from <code dir="auto">meta.vis</code> otherwise.</li>
 <li><code dir="auto">tags</code> is always the tags of the story.</li>
 </ul>
