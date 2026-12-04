@@ -9,6 +9,7 @@
 	"changelog": ["@changesets/changelog-github", { "repo": "repobuddy/visual-testing" }],
 	"commit": false,
 	"fixed": [],
+	"format": false,
 	"ignore": ["testcase-*"],
 	"linked": [],
 	"updateInternalDependencies": "patch"
