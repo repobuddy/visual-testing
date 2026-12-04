@@ -1,5 +1,0 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{C as t,D as n,E as r,S as i,U as a}from"./iframe-CV4kFeyi.js";function o(e){let t={a:`a`,h1:`h1`,p:`p`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`Releases/Migrating to 3.0`}),`
-`,(0,c.jsx)(t.h1,{id:`migrating-to-30`,children:`Migrating to 3.0`}),`
-`,(0,c.jsxs)(t.p,{children:[(0,c.jsx)(t.a,{href:`https://www.npmjs.com/package/storybook-addon-vis`,rel:`nofollow`,children:`storybook-addon-vis`}),` 3.0.0 supports Storybook 10.`]}),`
-`,(0,c.jsx)(t.p,{children:`The API remains the same as v2.0.0.`}),`
-`,(0,c.jsxs)(t.p,{children:[`If you are migrating to use CSF Next, follow the `,(0,c.jsx)(t.a,{href:`?path=/docs/overview--docs#basic-setup-for-csf-next`,children:`Basic Setup for CSF Next`}),` guide.`]})]})}function s(e={}){let{wrapper:t}={...n(),...e.components};return t?(0,c.jsx)(t,{...e,children:(0,c.jsx)(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=a(),r(),t()})))()}l();export{s as default};
