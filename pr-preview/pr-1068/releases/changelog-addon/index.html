@@ -63,6 +63,21 @@ if (location.pathname === "/visual-testing/pr-preview/pr-1068/" && new URLSearch
 <h3 id="major-changes">Major Changes</h3>
 <ul>
 <li>
+<p><a href="https://github.com/repobuddy/visual-testing/pull/1069">#1069</a> <a href="https://github.com/repobuddy/visual-testing/commit/a824627ffce72bf3c95003f36f6e1e0cc48d0a5b"><code>a824627</code></a> Thanks <a href="https://github.com/unional">@unional</a>! - The <code>snapshot</code> tag and <code>parameters.snapshot</code> now win over the <code>meta.vis</code> that a Vitest hook sets before the story runs (<a href="https://github.com/repobuddy/visual-testing/issues/1063">#1063</a>).</p>
+<p>Before, <code>visAnnotations</code> spread the Vitest test’s <code>meta.vis</code> last, so <code>beforeEach(() =&gt; setAutoSnapshotOptions(false))</code> in <code>vitest.setup.ts</code> silently turned off every story tagged <code>snapshot</code>.
+Now the options resolve this way:</p>
+<ul>
+<li><code>enable</code> comes from <code>parameters.snapshot.enable</code>, then from the <code>snapshot</code>/<code>!snapshot</code> tags. <code>meta.vis.enable</code> applies only to a story that sets neither.</li>
+<li>Any other option in <code>meta.vis</code>, such as <code>failureThreshold</code> or <code>timeout</code>, still applies unless <code>parameters.snapshot</code> sets the same option.</li>
+<li><code>tags</code> is always the story’s tags.</li>
+</ul>
+<p><strong>Migration.</strong> If you call <code>setAutoSnapshotOptions()</code> in a Vitest <code>beforeEach</code> to force options on story tests:</p>
+<ul>
+<li>To turn off snapshots for a story, tag it <code>!snapshot</code> (on the story, the meta, or the preview) or set <code>parameters.snapshot.enable</code> to <code>false</code>.</li>
+<li>To force an option that <code>parameters.snapshot</code> also sets, call <code>setAutoSnapshotOptions()</code> in the story’s own <code>beforeEach</code> or <code>play</code>, which run after <code>visAnnotations</code>.</li>
+</ul>
+</li>
+<li>
 <p><a href="https://github.com/repobuddy/visual-testing/pull/1057">#1057</a> <a href="https://github.com/repobuddy/visual-testing/commit/975193386ac1da8f750e09017ff68a9a329614d2"><code>9751933</code></a> Thanks <a href="https://github.com/unional">@unional</a>! - Require Storybook 11. The <code>storybook</code> and <code>@storybook/addon-vitest</code> peer ranges are now <code>^11.0.0</code>; Storybook 10 is no longer supported.</p>
 <p>The Vis panel uses Storybook 11’s manager APIs (<code>storybook/theming/emotion</code>, <code>ToggleButton</code>), and <code>toMatchImageSnapshot()</code> is typed on the <code>expect</code> from <code>storybook/test</code>.</p>
 </li>
