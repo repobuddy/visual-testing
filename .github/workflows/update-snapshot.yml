@@ -19,8 +19,8 @@ on:
         description: 'Pull request number to update the snapshots of'
         required: true
         type: number
-permissions:
-  contents: read
+# Every job declares the permissions it needs.
+permissions: {}
 # No concurrency group: every comment on a pull request starts this workflow, so a group would let an unrelated comment
 # cancel a queued update. Two updates at once are safe: the second push is rejected because the branch has moved.
 jobs:
