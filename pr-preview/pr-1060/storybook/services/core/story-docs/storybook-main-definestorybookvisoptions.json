@@ -8,9 +8,9 @@
         "storybook-main-definestorybookvisoptions--basic-usage": {
           "id": "storybook-main-definestorybookvisoptions--basic-usage",
           "name": "Basic Usage",
-          "snippet": "const BasicUsage = () => (\n\t<pre>{`defineStorybookVisOptions({\n\tvisProjects: [\n\t\t{\n\t\t\tsnapshotRootDir: '__vis__/linux',\n\t\t},\n\t\t{\n\t\t\tsnapshotRootDir: '__vis__/local',\n\t\t},\n\t],\n})`}</pre>\n);",
+          "snippet": "const BasicUsage = () => (\n\t<pre>{`defineStorybookVisOptions({\n\tvisProjects: [\n\t\t{\n\t\t\tsnapshotRootDir: () => '__vis__/linux',\n\t\t},\n\t\t{\n\t\t\tsnapshotRootDir: () => '__vis__/local',\n\t\t},\n\t],\n})`}</pre>\n);",
           "template": [
-            "const BasicUsage = () => (\n\t<pre>{`defineStorybookVisOptions({\n\tvisProjects: [\n\t\t{\n\t\t\tsnapshotRootDir: '__vis__/linux',\n\t\t},\n\t\t{\n\t\t\tsnapshotRootDir: '__vis__/local',\n\t\t},\n\t],\n})`}</pre>\n);"
+            "const BasicUsage = () => (\n\t<pre>{`defineStorybookVisOptions({\n\tvisProjects: [\n\t\t{\n\t\t\tsnapshotRootDir: () => '__vis__/linux',\n\t\t},\n\t\t{\n\t\t\tsnapshotRootDir: () => '__vis__/local',\n\t\t},\n\t],\n})`}</pre>\n);"
           ]
         }
       }
