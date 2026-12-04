@@ -1,0 +1,14 @@
+{
+  "components": {
+    "tags-per-story": {
+      "id": "tags-per-story",
+      "path": "./src/client/storybook/per_story.stories.tsx",
+      "name": "perstory",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nsrc/client/storybook/per_story.stories.tsx: (7:0)\n> 7 | export default {\n    | ^\n\n./src/client/storybook/per_story.stories.tsx:\n/**\n * Cannot validate the following stories as they are chicken-egg problem.\n */\nimport type { Meta, StoryObj } from '@storybook/react-vite'\nimport React from 'react'\n\nexport default {\n\ttitle: 'tags/per story',\n\trender: () => <div data-testid=\"subject\">unit test</div>,\n} satisfies Meta\n\nexport const TakeSnapshot: StoryObj = {\n\ttags: ['snapshot'],\n}\n\nexport const SkipSnapshot: StoryObj = {\n\ttags: ['!snapshot'],\n}\n\nexport const LastWin: StoryObj = {\n\ttags: ['!snapshot', 'snapshot'],\n}\n"
+      }
+    }
+  }
+}
