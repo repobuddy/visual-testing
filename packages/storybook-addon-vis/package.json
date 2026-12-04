@@ -118,7 +118,7 @@
 		"cross-env": "^10.1.0",
 		"dedent": "^1.7.2",
 		"npm-run-all2": "^9.0.3",
-		"playwright": "1.65.1",
+		"playwright": "1.65.2",
 		"react": "^19.2.8",
 		"react-dom": "^19.2.8",
 		"storybook": "^11.0.1",
