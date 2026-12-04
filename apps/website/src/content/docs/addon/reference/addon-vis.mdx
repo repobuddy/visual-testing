@@ -21,7 +21,11 @@ export default definePreview({
 ## Signature
 
 ```ts
-function addonVis(options?: SetupVisOptions<{ tags: string[] }>): PreviewAddon
+function addonVis(options?: AddonVisOptions): PreviewAddon
+
+interface AddonVisOptions extends SetupVisOptions<{ tags: string[] }> {
+	tests?: boolean
+}
 ```
 
 The default is `{ auto: false }`.
@@ -30,12 +34,20 @@ The default is `{ auto: false }`.
 
 The options are those of [`vis.setup`](/visual-testing/plugin/reference/setup/vis/): `auto` (a boolean, a function, or an object of themes), `reset` (restores the page after the last theme) and `createMissingBaseline`.
 
+`addonVis()` also takes:
+
+- `tests`: whether the child tests that `story.test()` adds take automatic snapshots. Default `true`.
+  With `false`, only the story takes its snapshot.
+  A child test that sets `parameters.snapshot.enable: true` still takes its snapshot; a `snapshot` tag on it does not.
+  It relies on the `test-fn` tag that Storybook adds to each child test.
+  See [Snapshot the story only](/visual-testing/addon/guides/csf-next/#snapshot-the-story-only).
+
 ## What it does
 
 - With `auto: true`, it adds the `snapshot` tag to every story.
 - In a Vitest browser run, `beforeAll` prepares the matcher and turns automatic snapshot options on.
 - `afterEach` takes the snapshot, once per theme when `auto` is an object, then calls `reset` if you pass it.
-- It includes [`visAnnotations`](/visual-testing/addon/reference/vis-annotations/).
+- It includes [`visAnnotations`](/visual-testing/addon/reference/vis-annotations/), with `tests: false` applied to the child tests of `story.test()`.
 
 It also registers `toMatchImageSnapshot` on `expect` when the module loads, so the matcher exists in Storybook dev mode.
 

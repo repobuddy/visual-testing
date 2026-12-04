@@ -8,7 +8,7 @@ import { autoSnapshotMatcher, setAutoSnapshotOptions, toSuiteDefaults } from 'vi
 import { toMatchImageSnapshot } from './client/expect/to_match_image_snapshot.ts'
 import { isVitestBrowser } from './client/is_vitest_browser.ts'
 import { cdp, commands, page, whenVitestProxyReady } from './client/vitest_proxy.ts'
-import { visAnnotations } from './preview/vis_annotation.ts'
+import { createVisAnnotations, visAnnotations } from './preview/vis_annotation.ts'
 
 // Register at module load time so it's available in Storybook dev mode.
 // (visAnnotations.beforeEach is only wired via vitest's setProjectAnnotations, not in dev mode)
@@ -21,7 +21,21 @@ export * from './client/storybook/tags.ts'
 
 export { cdp, commands, page, visAnnotations }
 
-export default (options: SetupVisOptions<{ tags: string[] }> = { auto: false }) => {
+export interface AddonVisOptions extends SetupVisOptions<{ tags: string[] }> {
+	/**
+	 * Whether the child tests that `story.test()` adds take automatic snapshots.
+	 *
+	 * Set it to `false` to snapshot only the story itself.
+	 * A child test that sets `parameters.snapshot.enable: true` still takes its snapshots.
+	 *
+	 * It relies on the `test-fn` tag that Storybook adds to each child test.
+	 *
+	 * @default true
+	 */
+	tests?: boolean | undefined
+}
+
+export default (options: AddonVisOptions = { auto: false }) => {
 	let matcher: ReturnType<typeof autoSnapshotMatcher>
 	let matcherFn: () => Promise<void>
 	return definePreviewAddon({
@@ -52,6 +66,6 @@ export default (options: SetupVisOptions<{ tags: string[] }> = { auto: false }) 
 				return matcherFn()
 			}
 		},
-		...visAnnotations,
+		...createVisAnnotations({ tests: options.tests }),
 	})
 }

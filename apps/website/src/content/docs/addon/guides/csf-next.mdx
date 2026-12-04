@@ -133,34 +133,37 @@ A story with five child tests writes six images per theme.
 
 ### Snapshot the story only
 
-Storybook adds the `test-fn` tag to every child test.
-To snapshot only the story, skip the themes for it:
+Pass `tests: false` to `addonVis()` to snapshot the story and skip its child tests:
 
-```tsx
+```ts
 addonVis({
-	auto: {
-		light({ tags }) {
-			if (tags.includes('test-fn') && !tags.includes('snapshot:test')) return false
-			document.documentElement.classList.remove('dark')
-		},
-		dark({ tags }) {
-			if (tags.includes('test-fn') && !tags.includes('snapshot:test')) return false
-			document.documentElement.classList.add('dark')
-		},
-	},
+	auto: true,
+	tests: false, // the child tests of story.test() take no snapshot
 })
 ```
 
-A child test that still needs its own snapshot adds the `snapshot:test` tag:
+The story above then writes only `snap/base-story-<key>.png`.
+`tests` defaults to `true`, so without it every child test takes its own snapshot as before.
+
+A child test that still needs its own snapshot sets `parameters.snapshot.enable: true`:
 
 ```ts
-Snap.test('marks the selected button', { tags: ['snapshot:test'] }, async ({ canvas }) => {
+Snap.test('marks the selected button', { parameters: { snapshot: { enable: true } } }, async ({ canvas }) => {
 	// ...
 })
 ```
 
-`snapshot:test` is a name of your own, not a tag of the addon. Any tag name works.
-The addon cannot add `!snapshot` to child tests itself: Storybook applies a story's tags to its child tests after every default ([storybookjs/storybook#37790](https://github.com/storybookjs/storybook/issues/37790)).
+`parameters.snapshot.enable` wins over `tests: false`, as it wins over the tags.
+A `snapshot` tag on the child test does not turn it back on: a child test inherits the `snapshot` tag of its story, and Storybook keeps one copy of each tag, so the addon cannot tell the two apart.
+`tests: false` also wins over a `setAutoSnapshotOptions()` call in a Vitest `beforeEach`.
+
+Storybook also merges the parameters of a story into its child tests.
+So set `parameters.snapshot.enable: true` on the child test, not on the story or the meta: there it turns every child test back on.
+
+`tests: false` relies on the `test-fn` tag that Storybook adds to every child test.
+The addon cannot add `!snapshot` to the child tests itself: Storybook applies a story's tags to its child tests after every default ([storybookjs/storybook#37790](https://github.com/storybookjs/storybook/issues/37790)).
+
+The `StoryTest.stories.ts` file of `sb-csf-next` sets `tests: false` and has one child test that opts back in.
 
 ## Mixing CSF 3 and CSF Next
 

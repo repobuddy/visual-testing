@@ -40,4 +40,32 @@ describe('resolveAutoSnapshotOptions', () => {
 	it('always uses the story tags', ({ expect }) => {
 		expect(resolveAutoSnapshotOptions(['snapshot'], { tags: ['x'] }, { tags: ['y'] }).tags).toEqual(['snapshot'])
 	})
+
+	describe('tests: false', () => {
+		// Storybook tags a `story.test()` child with `test-fn` after the tags it inherits from its story.
+		const childTags = ['dev', 'test', 'snapshot', 'test-fn']
+
+		it('disables a child test that inherits the snapshot tag', ({ expect }) => {
+			expect(resolveAutoSnapshotOptions(childTags, undefined, undefined, { tests: false }).enable).toBe(false)
+		})
+
+		it('keeps the story itself enabled', ({ expect }) => {
+			expect(
+				resolveAutoSnapshotOptions(['dev', 'test', 'snapshot'], undefined, undefined, { tests: false }).enable,
+			).toBe(true)
+		})
+
+		it('disables a child test even when meta.vis enables it', ({ expect }) => {
+			expect(resolveAutoSnapshotOptions(childTags, undefined, { enable: true }, { tests: false }).enable).toBe(false)
+		})
+
+		it('lets parameters.snapshot.enable turn a child test back on', ({ expect }) => {
+			expect(resolveAutoSnapshotOptions(childTags, { enable: true }, undefined, { tests: false }).enable).toBe(true)
+		})
+
+		it('snapshots child tests by default', ({ expect }) => {
+			expect(resolveAutoSnapshotOptions(childTags, undefined, undefined).enable).toBe(true)
+			expect(resolveAutoSnapshotOptions(childTags, undefined, undefined, { tests: true }).enable).toBe(true)
+		})
+	})
 })

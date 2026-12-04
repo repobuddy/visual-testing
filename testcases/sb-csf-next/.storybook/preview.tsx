@@ -35,6 +35,9 @@ export default definePreview({
 			reset() {
 				delete document.documentElement.dataset['visTheme']
 			},
+			// Snapshot only the stories, not their `story.test()` child tests (#1065).
+			// `StoryTest.stories.ts` has a child test that opts back in.
+			tests: false,
 			createMissingBaseline: true,
 		}),
 	],
