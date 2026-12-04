@@ -620,7 +620,7 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">4 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">2/4 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">1/4 without API description</a><span class="filter-pill ok" aria-disabled="true">10 stories ok</span><a class="filter-pill ok" data-k="docs" href="#filter-docs">1 doc ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">4 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">2/4 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">1/4 without API description</a><span class="filter-pill ok" aria-disabled="true">11 stories ok</span><a class="filter-pill ok" data-k="docs" href="#filter-docs">1 doc ok</a></div>
   </div>
 </header>
 <main>
@@ -648,7 +648,7 @@
       <div class="badges">
         <label for="c-0-example-button-props" class="badge ok as-toggle">5 prop types</label>
         
-        <label for="c-0-example-button-stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-0-example-button-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -768,6 +768,17 @@ import { fn } from 'storybook/test';</code></pre>
               <div class="hint">`button` also matches hidden buttons Storybook adds to the document,
 so the snapshot must capture the visible one.</div>
               <pre><code>const SnapshotSubject = () =&gt; &lt;Button onClick={fn()} label=&quot;P&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">After Snapshot</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Runs after `SnapshotSubject`, whose theme `x` marks the page.
+The `reset` option of `addonVis()` removes the mark, so this story starts on a clean page.</div>
+              <pre><code>const AfterSnapshot = () =&gt; &lt;Button onClick={fn()} label=&quot;Button&quot; /&gt;;</code></pre>
               
             </div>
         </div>
