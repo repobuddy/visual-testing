@@ -77,6 +77,8 @@ A passing `SyncExpectationResult`, `{ pass: true, message: () => '' }`, for a cu
 | `ToMatchPageImageSnapshotOptions` | The options of `page.toMatchImageSnapshot()`. |
 | `MatchImageSnapshotOptions` | The comparison, timeout, key, review image, `animations` and `createMissingBaseline` options. |
 | `SetupVisOptions` | The options of `vis.setup()`: `auto`, `createMissingBaseline` and `animations`. |
+| `ThemeCleanup` | The function an `auto` theme returns. It runs after the snapshot of that theme. |
+| `ThemeResult` | What an `auto` theme returns: `false` to skip the theme, or a `ThemeCleanup`. |
 | `SnapshotTestMeta` | The `meta` of a test, which holds its snapshot options under the key `vis`. |
 | `ImageSnapshotComparisonInfo` | What the server returns for a comparison: the paths of the project root, baseline, result and diff, and the images as base64. |
 | `Awaitable` | `T` or `PromiseLike<T>`. |
