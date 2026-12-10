@@ -265,6 +265,58 @@ describe('matchPerTheme', () => {
 		setAutoSnapshotOptions({ enable: false })
 	})
 
+	it('runs the cleanup a theme returns after that theme snapshot, without `reset`', async ({ expect }) => {
+		const calls: string[] = []
+		const fakeExpect = () => ({
+			toMatchImageSnapshot: async () => {
+				calls.push(`snapshot:${document.documentElement.classList.contains('twds-dark')}`)
+			},
+		})
+		const matcher = autoSnapshotMatcher(commands, fakeExpect)
+		await render(<div data-testid="subject">hello</div>)
+
+		setAutoSnapshotOptions(true)
+		await matcher.createMatcher({
+			light: () => {},
+			dark: () => {
+				document.documentElement.classList.add('twds-dark')
+				return () => {
+					document.documentElement.classList.remove('twds-dark')
+					calls.push('cleanup')
+				}
+			},
+		})()
+
+		expect(calls).toEqual(['snapshot:false', 'snapshot:true', 'cleanup'])
+		expect(document.documentElement.classList.contains('twds-dark')).toBe(false)
+		setAutoSnapshotOptions({ enable: false })
+	})
+
+	it('runs the theme cleanup when the snapshot fails, and reports a failing cleanup', async ({ expect }) => {
+		let cleaned = 0
+		const failing = () => ({
+			toMatchImageSnapshot: async () => {
+				throw new Error('mismatch')
+			},
+		})
+		await render(<div data-testid="subject">hello</div>)
+		setAutoSnapshotOptions(true)
+		await expect(
+			autoSnapshotMatcher(commands, failing).createMatcher({ dark: async () => () => void cleaned++ })(),
+		).rejects.toThrow('mismatch')
+		expect(cleaned).toBe(1)
+
+		const passing = () => ({ toMatchImageSnapshot: async () => {} })
+		await expect(
+			autoSnapshotMatcher(commands, passing).createMatcher({
+				dark: () => () => {
+					throw new Error('cleanup failed')
+				},
+			})(),
+		).rejects.toThrow('cleanup failed')
+		setAutoSnapshotOptions({ enable: false })
+	})
+
 	it('runs `reset` after a theme fails', async ({ expect }) => {
 		let reset = 0
 		const fakeExpect = () => ({ toMatchImageSnapshot: async () => {} })

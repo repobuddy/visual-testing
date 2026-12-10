@@ -77,31 +77,30 @@ vis.setup({
 
 Set the field in a test with `setAutoSnapshotOptions({ skipDark: true })`.
 
-## Restore the page after the last theme
+## Restore the page after each theme
 
-The handlers leave the last theme applied, so the next test starts in it.
-Pass `reset` to restore the page after the snapshots of each test:
+A handler can return a cleanup function, like the cleanup of `useEffect`.
+The plugin calls it after the snapshot of that theme, even if the snapshot fails:
 
 ```ts
 vis.setup({
 	auto: {
-		light() {
-			document.documentElement.classList.remove('dark')
-		},
+		light() {},
 		dark() {
 			document.documentElement.classList.add('dark')
+			return () => document.documentElement.classList.remove('dark')
 		},
-	},
-	reset() {
-		document.documentElement.classList.remove('dark')
 	},
 })
 ```
 
-`reset` runs once after the last handler, even if a handler throws.
-It receives the same options as the handlers.
-It does not run for a test that takes no auto snapshot.
-The plugin cannot tell what the default state of the page is, so without `reset` it leaves the page as the last handler set it.
+The page is back in its default state before the next theme, the next test, and any `afterEach` hook that runs later, such as an a11y check.
+A cleanup that throws fails the test.
+
+For one restore step after all themes, pass `reset`.
+It runs once after the last handler and its cleanup, even if a handler throws.
+It receives the same options as the handlers, and does not run for a test that takes no auto snapshot.
+Without a cleanup or `reset`, the plugin leaves the page as the last handler set it.
 
 ## Name themes
 
