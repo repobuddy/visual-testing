@@ -195,6 +195,14 @@ See <a href="/visual-testing/pr-preview/pr-1083/plugin/reference/set-auto-snapsh
 <td>The options of <code dir="auto">vis.setup()</code>: <code dir="auto">auto</code>, <code dir="auto">createMissingBaseline</code> and <code dir="auto">animations</code>.</td>
 </tr>
 <tr>
+<td><code dir="auto">ThemeCleanup</code></td>
+<td>The function an <code dir="auto">auto</code> theme returns. It runs after the snapshot of that theme.</td>
+</tr>
+<tr>
+<td><code dir="auto">ThemeResult</code></td>
+<td>What an <code dir="auto">auto</code> theme returns: <code dir="auto">false</code> to skip the theme, or a <code dir="auto">ThemeCleanup</code>.</td>
+</tr>
+<tr>
 <td><code dir="auto">SnapshotTestMeta</code></td>
 <td>The <code dir="auto">meta</code> of a test, which holds its snapshot options under the key <code dir="auto">vis</code>.</td>
 </tr>
