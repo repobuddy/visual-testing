@@ -1,0 +1,29 @@
+packages/storybook-addon-vis/scripts/generate-llms-txt.mjs
+  s_ba09df5714d504::t_642fe8fad3b6b1 262-265
+apps/website/src/content/docs/plugin/reference/client-api.mdx
+  s_ba09df5714d504::t_4154eb793b5722 80-81
+apps/website/src/content/docs/plugin/guides/themes.mdx
+  s_ba09df5714d504::t_642fe8fad3b6b1 99-100
+apps/website/public/llms.txt
+  s_ba09df5714d504::t_7dabaefed14311 61,90,97,99,115
+packages/storybook-addon-vis/llms.txt
+  s_ba09df5714d504::t_1fb805daf4fe85 44,60,73
+packages/vitest-plugin-vis/llms.txt
+  s_ba09df5714d504::t_97295d14dc95dd 40,69,71,86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7da12e460b4e5e4c21a3e05a5ecbe5b5ce2eca31",
+  "prompts": {},
+  "sessions": {
+    "s_ba09df5714d504": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "245e786d-86ef-4fc2-8249-4a5f5a9f9c78",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
