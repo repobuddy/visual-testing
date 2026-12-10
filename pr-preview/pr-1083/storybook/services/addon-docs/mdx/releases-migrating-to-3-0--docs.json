@@ -1,0 +1,18 @@
+{
+  "components": {
+    "releases-migrating-to-3-0--docs": {
+      "id": "releases-migrating-to-3-0--docs",
+      "name": "releases-migrating-to-3-0--docs",
+      "docs": {
+        "releases-migrating-to-3-0--docs": {
+          "id": "releases-migrating-to-3-0--docs",
+          "name": "Docs",
+          "path": "./src/releases/migrate_to_3.0.mdx",
+          "title": "Releases/Migrating to 3.0",
+          "content": "import { Meta } from \"@storybook/addon-docs/blocks\"\n\n<Meta title=\"Releases/Migrating to 3.0\" />\n\n# Migrating to 3.0\n\n[storybook-addon-vis][storybook-addon-vis] 3.0.0 supports Storybook 10.\n\nThe API remains the same as v2.0.0.\n\nIf you are migrating to use CSF Next, follow the [Basic Setup for CSF Next](?path=/docs/overview--docs#basic-setup-for-csf-next) guide.\n\n[storybook-addon-vis]: https://www.npmjs.com/package/storybook-addon-vis\n",
+          "summary": "# Migrating to 3.0 [storybook-addon-vis][storybook-addon-vis] 3.0.0 supports Storybook 10...."
+        }
+      }
+    }
+  }
+}
