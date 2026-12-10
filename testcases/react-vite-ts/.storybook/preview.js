@@ -1,4 +1,4 @@
-import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+import { visAnnotations } from 'storybook-addon-vis'
 
 /** @type { import('@storybook/react-vite').Preview } */
 const preview = {
