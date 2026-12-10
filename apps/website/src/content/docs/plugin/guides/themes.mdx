@@ -96,6 +96,8 @@ vis.setup({
 
 The page is back in its default state before the next theme, the next test, and any `afterEach` hook that runs later, such as an a11y check.
 A cleanup that throws fails the test.
+For each theme, the plugin applies the theme, takes the snapshot, and runs the cleanup, one after another, and awaits an async cleanup.
+The themes assume serial execution within one page, so do not run tests of the same page in parallel.
 
 For one restore step after all themes, pass `reset`.
 It runs once after the last handler and its cleanup, even if a handler throws.
