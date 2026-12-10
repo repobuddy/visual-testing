@@ -1,0 +1,29 @@
+packages/vitest-plugin-vis/src/shared/types.ts
+  s_ba09df5714d504::t_05c9335f4c65ef 240-252,258,264,269-271
+  s_ba09df5714d504::t_538ba15875f7e0 272
+packages/vitest-plugin-vis/src/client/suite/auto_snapshot_matcher.ts
+  s_ba09df5714d504::t_571d3fcdf0eaad 23
+  s_ba09df5714d504::t_05c9335f4c65ef 5,36,41,72-79
+packages/vitest-plugin-vis/src/setup/vis.spec.tsx
+  s_ba09df5714d504::t_efc8f683561ba8 268-319
+.changeset/theme-cleanup.md
+  s_ba09df5714d504::t_efc8f683561ba8 1-20
+apps/website/src/content/docs/plugin/guides/themes.mdx
+  s_ba09df5714d504::t_739ca362d72573 80,82-83,88,91,97-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "01ac6be1d091ea282067d3c2428c88346f9cba40",
+  "prompts": {},
+  "sessions": {
+    "s_ba09df5714d504": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "245e786d-86ef-4fc2-8249-4a5f5a9f9c78",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
