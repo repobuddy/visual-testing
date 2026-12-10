@@ -134,9 +134,9 @@
 	},
 	"peerDependencies": {
 		"@storybook/addon-vitest": "^11.0.0",
-		"@vitest/browser": "^4",
+		"@vitest/browser": "^4 || ^5",
 		"storybook": "^11.0.0",
-		"vitest": "^4"
+		"vitest": "^4 || ^5"
 	},
 	"publishConfig": {
 		"access": "public"

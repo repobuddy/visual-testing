@@ -97,7 +97,7 @@ This is the `accepts a Locator` test of `src/client/expect/to_match_image_snapsh
 
 | `vitest-plugin-vis` | Vitest | Source |
 | ------------------- | ------ | ------ |
-| 5.x | `^4` (also `@vitest/browser` `^4`; `@vitest/browser-playwright` and `@vitest/browser-webdriverio` `^4`, optional) | `peerDependencies` in `package.json` |
+| 5.x | `^4` or `^5` (also `@vitest/browser` `^4` or `^5`; `@vitest/browser-playwright` and `@vitest/browser-webdriverio` `^4` or `^5`, optional) | `peerDependencies` in `package.json` |
 | 4.x | 4 | `CHANGELOG.md` 4.0.0 ("Update to Vitest v4") |
 | 3.x | 2 or 3 | the [install page][docs_install] ("For Vitest 2 or 3, please use v3") |
 | 1.x, 2.x | not derivable | |

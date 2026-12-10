@@ -124,7 +124,7 @@ This is the `MatchingElement` story of `src/client/expect/to_match_image_snapsho
 
 | `storybook-addon-vis` | Storybook | Vitest | Source |
 | --------------------- | --------- | ------ | ------ |
-| 5.x | `^11.0.0` (also `@storybook/addon-vitest` `^11.0.0`) | `^4` (also `@vitest/browser` `^4`) | `peerDependencies` in `package.json` |
+| 5.x | `^11.0.0` (also `@storybook/addon-vitest` `^11.0.0`) | `^4` or `^5` (also `@vitest/browser` `^4` or `^5`) | `peerDependencies` in `package.json` |
 | 4.x | `^10.1.10` (also `@storybook/addon-vitest` `^10.1.10`) | `^4` (also `@vitest/browser` `^4`) | `peerDependencies` of 4.8.0 |
 | 3.x | 10 | not derivable (3.0.0 depends on `vitest-plugin-vis` 4.0.0, which updated to Vitest 4) | `CHANGELOG.md` 3.0.0 |
 | 2.x | 9 | not derivable | `CHANGELOG.md` 2.0.0 ("Supports Storybook 9.0.0") |
