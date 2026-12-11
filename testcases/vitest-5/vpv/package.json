@@ -1,0 +1,28 @@
+{
+	"name": "vitest-5-vpv",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"t:t": "tsc --noEmit",
+		"test": "vitest run",
+		"w": "vitest"
+	},
+	"dependencies": {
+		"react": "^19.2.8",
+		"react-dom": "^19.2.8"
+	},
+	"devDependencies": {
+		"@types/node": "^26.0.0",
+		"@types/react": "^19.2.18",
+		"@types/react-dom": "^19.2.5",
+		"@vitejs/plugin-react": "^6.1.0",
+		"@vitest/browser": "^5.1.2",
+		"@vitest/browser-playwright": "^5.1.2",
+		"playwright": "1.65.2",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2",
+		"vitest-browser-react": "^2.2.0",
+		"vitest-plugin-vis": "*"
+	}
+}

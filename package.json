@@ -26,6 +26,7 @@
 		"t:t": "turbo t:t",
 		"test": "turbo test",
 		"test:u": "turbo test -- -u",
+		"testcase:vitest5": "bash scripts/testcase-vitest-5.sh",
 		"tmi": "pnpm --filter=testcase-multi-instances",
 		"trv": "pnpm --filter=testcase-react-vite-ts",
 		"tsast": "pnpm --filter=testcase-sb-auto-no-snapshot-tag",

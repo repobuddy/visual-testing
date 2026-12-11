@@ -1,0 +1,46 @@
+{
+	"name": "vitest-5-storybook",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#*": [
+			"./*",
+			"./*.ts",
+			"./*.tsx",
+			"./*.js",
+			"./*.jsx"
+		]
+	},
+	"scripts": {
+		"sb": "storybook dev -p 6111",
+		"t:t": "tsc --noEmit",
+		"test": "vitest run",
+		"w": "vitest"
+	},
+	"dependencies": {
+		"react": "^19.2.8",
+		"react-dom": "^19.2.8"
+	},
+	"devDependencies": {
+		"@storybook-community/storybook-dark-mode": "^8.0.0",
+		"@storybook/addon-a11y": "^11.0.1",
+		"@storybook/addon-docs": "^11.0.1",
+		"@storybook/addon-vitest": "^11.0.1",
+		"@storybook/react-vite": "^11.0.1",
+		"@types/node": "^26.0.0",
+		"@types/react": "^19.2.18",
+		"@types/react-dom": "^19.2.5",
+		"@vitejs/plugin-react": "^6.1.0",
+		"@vitest/browser": "^5.1.2",
+		"@vitest/browser-playwright": "^5.1.2",
+		"@vitest/coverage-v8": "^5.1.2",
+		"globals": "^17.11.0",
+		"playwright": "1.65.2",
+		"storybook": "^11.0.1",
+		"storybook-addon-vis": "*",
+		"typescript": "^6.0.3",
+		"vite": "^8.2.2",
+		"vitest": "^5.1.2"
+	}
+}

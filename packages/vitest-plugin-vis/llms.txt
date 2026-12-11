@@ -16,7 +16,7 @@ Import from the entry points listed below, not from package internals. Documenta
 
 ## Packages
 
-- [vitest-plugin-vis](https://www.npmjs.com/package/vitest-plugin-vis): Vitest visual testing plugin. Peer dependencies: @vitest/browser ^4, @vitest/browser-playwright ^4 (optional), @vitest/browser-webdriverio ^4 (optional), vitest ^4.
+- [vitest-plugin-vis](https://www.npmjs.com/package/vitest-plugin-vis): Vitest visual testing plugin. Peer dependencies: @vitest/browser ^4 || ^5, @vitest/browser-playwright ^4 || ^5 (optional), @vitest/browser-webdriverio ^4 || ^5 (optional), vitest ^4 || ^5.
 
 ## Documentation
 

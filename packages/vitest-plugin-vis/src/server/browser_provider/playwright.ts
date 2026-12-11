@@ -45,13 +45,16 @@ type Locator = ReturnType<ExtendedBrowserCommandContext['iframe']['owner']>
  * at its viewport size or, for `fullPage`, at the size of its content.
  * Grows the runner page viewport when the iframe does not fit in it.
  *
+ * Vitest 4 sizes the iframe at 100% of its container and scales the container.
+ * Vitest 5 sizes the iframe itself to the viewport (`var(--viewport-width)`),
+ * so both the container and the iframe are resized.
+ *
  * Returns a function that restores the previous state.
  */
 async function resizeTestFrame(page: Page, owner: Locator, fullPage: boolean | undefined) {
 	const target = await owner.evaluate((el: HTMLIFrameElement, fullPage: boolean) => {
-		const container = el.parentElement!
-		const width = container.offsetWidth
-		const height = container.offsetHeight
+		const width = el.offsetWidth
+		const height = el.offsetHeight
 		if (!fullPage) return { width, height }
 		const doc = el.contentDocument!.documentElement
 		return {
@@ -62,10 +65,12 @@ async function resizeTestFrame(page: Page, owner: Locator, fullPage: boolean | u
 
 	const prevStyle = await owner.evaluate((el: HTMLIFrameElement, { width, height }: Size) => {
 		const container = el.parentElement!
-		const prev = container.style.cssText
-		container.style.width = `${width}px`
-		container.style.height = `${height}px`
-		container.style.transform = 'none'
+		const prev = { container: container.style.cssText, iframe: el.style.cssText }
+		for (const node of [container, el]) {
+			node.style.width = `${width}px`
+			node.style.height = `${height}px`
+			node.style.transform = 'none'
+		}
 		return prev
 	}, target)
 
@@ -80,8 +85,9 @@ async function resizeTestFrame(page: Page, owner: Locator, fullPage: boolean | u
 
 	return async () => {
 		if (growViewport) await page.setViewportSize(prevViewport)
-		await owner.evaluate((el: HTMLIFrameElement, prev: string) => {
-			el.parentElement!.style.cssText = prev
+		await owner.evaluate((el: HTMLIFrameElement, prev: { container: string; iframe: string }) => {
+			el.parentElement!.style.cssText = prev.container
+			el.style.cssText = prev.iframe
 		}, prevStyle)
 	}
 }

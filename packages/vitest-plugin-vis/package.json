@@ -128,10 +128,10 @@
 		"vitest-browser-react": "catalog:"
 	},
 	"peerDependencies": {
-		"@vitest/browser": "^4",
-		"@vitest/browser-playwright": "^4",
-		"@vitest/browser-webdriverio": "^4",
-		"vitest": "^4"
+		"@vitest/browser": "^4 || ^5",
+		"@vitest/browser-playwright": "^4 || ^5",
+		"@vitest/browser-webdriverio": "^4 || ^5",
+		"vitest": "^4 || ^5"
 	},
 	"peerDependenciesMeta": {
 		"@vitest/browser-playwright": {

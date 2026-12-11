@@ -79,3 +79,6 @@ build-storybook.log
 dist
 esm
 storybook-static
+
+# Vitest 5 writes test attachments and failure screenshots here.
+**/.vitest
