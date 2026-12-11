@@ -58,5 +58,8 @@ Outside a Vitest browser run, such as in the Storybook UI, the hook does nothing
 
 ## Import paths
 
-`storybook-addon-vis/vitest-setup` and `storybook-addon-vis`.
-The `vitest-setup` entry also exports [`vis`](/visual-testing/plugin/reference/setup/vis/) and `setAutoSnapshotOptions`.
+Import it from `storybook-addon-vis` in `.storybook/preview.ts`.
+
+`storybook-addon-vis/vitest-setup` also exports it, together with [`vis`](/visual-testing/plugin/reference/setup/vis/) and `setAutoSnapshotOptions`.
+That entry imports `vitest`, so import it only in the Vitest setup file.
+In `.storybook/preview.ts` it makes `storybook dev` fail on every story with `Cannot read properties of undefined (reading 'customEqualityTesters')`.
