@@ -2,7 +2,7 @@ import dedent from 'dedent'
 import { extractAutoSnapshotOptions } from '../../auto_snapshots/_extract_auto_snapshot_options.ts'
 import type { SnapshotMeta } from '../../auto_snapshots/snapshot_meta.ts'
 import type { SetupVisSuiteCommand } from '../../shared/commands.types.ts'
-import type { ComparisonMethod, SetupVisOptions } from '../../shared/types.ts'
+import type { ComparisonMethod, SetupVisOptions, ThemeCleanup, ThemeResult } from '../../shared/types.ts'
 import { matchPageImageSnapshotAction } from '../actions/match_page_image_snapshot_action.ts'
 import { shouldTakeSnapshot } from '../snapshot/should_take_snapshot.ts'
 import { toTaskId } from '../task/task_id.ts'
@@ -20,10 +20,7 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 			subject = (await commands.setupVisSuite()).subject
 		},
 		createMatcher<C extends ComparisonMethod, M extends Record<string, any> | unknown = unknown>(
-			themes: Record<
-				string,
-				boolean | ((options: SnapshotMeta<C> & M & GM) => Promise<boolean> | Promise<void> | boolean | void)
-			>,
+			themes: Record<string, boolean | ((options: SnapshotMeta<C> & M & GM) => ThemeResult | Promise<ThemeResult>)>,
 			suiteDefaults?:
 				| Pick<SetupVisOptions<GM>, 'createMissingBaseline' | 'animations' | 'fullPage' | 'reset'>
 				| undefined,
@@ -36,10 +33,12 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 				const errors: Array<[string, Error]> = []
 				let resetError: Error | undefined
 				for (const themeId in themes) {
+					let cleanup: ThemeCleanup | undefined
 					try {
 						await new Promise((a) => setTimeout(a, 10))
 						const theme = themes[themeId]
 						const r = typeof theme === 'function' ? await theme(meta! as any) : theme
+						if (typeof r === 'function') cleanup = r
 						if (r === false) continue
 						const effectiveCreateMissingBaseline =
 							meta != null && Object.hasOwn(meta as object, 'createMissingBaseline')
@@ -70,6 +69,14 @@ export function autoSnapshotMatcher<GM extends Record<string, any> | unknown = u
 						}
 					} catch (error) {
 						errors.push([themeId, error as Error])
+					} finally {
+						if (cleanup) {
+							try {
+								await cleanup()
+							} catch (error) {
+								errors.push([`${themeId} cleanup`, error as Error])
+							}
+						}
 					}
 				}
 				if (suiteDefaults?.reset) {

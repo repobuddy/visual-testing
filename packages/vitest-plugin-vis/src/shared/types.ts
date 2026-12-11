@@ -237,21 +237,38 @@ export type MatchImageSnapshotOptions = ImageSnapshotTimeoutOptions &
 		createMissingBaseline?: boolean | undefined
 	}
 
+/**
+ * Cleanup returned by a theme function of `auto`.
+ * Runs after the snapshot of that theme, even if the snapshot fails.
+ */
+export type ThemeCleanup = () => Promise<void> | void
+
+/**
+ * What a theme function of `auto` returns.
+ * `false` skips the snapshot of the theme,
+ * and a function is a {@link ThemeCleanup}, like the cleanup of `useEffect`.
+ */
+export type ThemeResult = boolean | void | ThemeCleanup
+
 export type SetupVisOptions<GM extends Record<string, any> | unknown = unknown> = {
 	auto?:
 		| boolean
 		| (<C extends ComparisonMethod, M extends Record<string, any> | unknown = unknown>(
 				options: SnapshotMeta<C> & M & GM,
-		  ) => Promise<boolean> | Promise<void> | boolean | void)
+		  ) => ThemeResult | Promise<ThemeResult>)
 		| Record<
 				string,
 				| boolean
 				| (<C extends ComparisonMethod, M extends Record<string, any> | unknown = unknown>(
 						options: SnapshotMeta<C> & M & GM,
-				  ) => Promise<boolean> | Promise<void> | boolean | void)
+				  ) => ThemeResult | Promise<ThemeResult>)
 		  >
 	/**
 	 * Restores the page after the auto snapshots of a test.
+	 *
+	 * Prefer returning a cleanup function from each theme function instead,
+	 * which restores the page after that theme without guessing the default state.
+	 * Both can be used together; `reset` runs last.
 	 *
 	 * The theme functions of `auto` change the page and leave the last theme applied.
 	 * `reset` runs once after them, so the next test, and any `afterEach` hook that runs later,
