@@ -1,5 +1,39 @@
 # CHANGE LOG
 
+## 5.1.0
+
+### Minor Changes
+
+- [#1082](https://github.com/repobuddy/visual-testing/pull/1082) [`4b4d813`](https://github.com/repobuddy/visual-testing/commit/4b4d813cd77725d28235df1e096702de1db64d27) Thanks [@luizfnascimento](https://github.com/luizfnascimento)! - Support Vitest 5: the `vitest` and `@vitest/browser*` peer dependencies now accept `^4 || ^5`.
+  
+  `toMatchImageSnapshot()` is now typed through the global `Chai.Assertion` interface instead of `jest.Matchers`. Vitest 5 no longer reads the global `jest` namespace, while both Vitest 4 and 5 build `Assertion` from `Chai.Assertion`.
+  
+  `fullPage` page snapshots capture the whole page on Vitest 5. Vitest 5 sizes the test iframe itself instead of through its container, so the snapshot was cropped to the viewport.
+
+- [#1083](https://github.com/repobuddy/visual-testing/pull/1083) [`48015b1`](https://github.com/repobuddy/visual-testing/commit/48015b1fc6a9b93a20f1fe47ed533dc4be3901bc) Thanks [@unional](https://github.com/unional)! - A theme function of `auto` can return a cleanup function, like the cleanup of `useEffect`. `vis` calls it after the snapshot of that theme, even if the snapshot fails, so a theme no longer leaves the page changed for the next theme, the next test, or an `afterEach` hook such as the a11y check.
+  
+  ```ts
+  addonVis({
+  	auto: {
+  		light() {},
+  		dark() {
+  			document.documentElement.classList.add('twds-dark')
+  			return () => document.documentElement.classList.remove('twds-dark')
+  		},
+  	},
+  })
+  ```
+  
+  `reset` keeps working and runs once after the last theme and its cleanup.
+
+### Patch Changes
+
+- [#1081](https://github.com/repobuddy/visual-testing/pull/1081) [`6ff1f25`](https://github.com/repobuddy/visual-testing/commit/6ff1f25256834d0514df25da660e1d359503e6ec) Thanks [@luizfnascimento](https://github.com/luizfnascimento)! - Import `visAnnotations` from `storybook-addon-vis` in `.storybook/preview.ts` in the docs and test cases.
+  
+  `storybook-addon-vis/vitest-setup` imports `vitest`. In `storybook dev`, `storybook/test` has already defined `Symbol.for('matchers-object')`, so Vitest skips defining its Jest matchers object and every story fails with `Cannot read properties of undefined (reading 'customEqualityTesters')`. The main entry exports the same `visAnnotations` without importing `vitest`.
+- Updated dependencies [[`4b4d813`](https://github.com/repobuddy/visual-testing/commit/4b4d813cd77725d28235df1e096702de1db64d27), [`48015b1`](https://github.com/repobuddy/visual-testing/commit/48015b1fc6a9b93a20f1fe47ed533dc4be3901bc)]:
+  - vitest-plugin-vis@6.1.0
+
 ## 5.0.0
 
 ### Major Changes
