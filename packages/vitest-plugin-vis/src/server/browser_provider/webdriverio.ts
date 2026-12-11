@@ -53,12 +53,16 @@ async function withFullPageFrame<T>(context: ExtendedBrowserCommandContext, acti
 	try {
 		const { prev, viewport } = await browser.execute(
 			(width: number, height: number) => {
-				const container = document.querySelector('iframe[data-vitest]')!.parentElement!
-				const viewport = { width: container.offsetWidth, height: container.offsetHeight }
-				const prev = container.style.cssText
-				container.style.width = `${Math.max(width, viewport.width)}px`
-				container.style.height = `${Math.max(height, viewport.height)}px`
-				container.style.transform = 'none'
+				// Vitest 4 sizes the iframe at 100% of its container; Vitest 5 sizes the iframe itself.
+				const iframe = document.querySelector<HTMLIFrameElement>('iframe[data-vitest]')!
+				const container = iframe.parentElement!
+				const viewport = { width: iframe.offsetWidth, height: iframe.offsetHeight }
+				const prev = { container: container.style.cssText, iframe: iframe.style.cssText }
+				for (const node of [container, iframe]) {
+					node.style.width = `${Math.max(width, viewport.width)}px`
+					node.style.height = `${Math.max(height, viewport.height)}px`
+					node.style.transform = 'none'
+				}
 				return { prev, viewport }
 			},
 			content.width,
@@ -72,8 +76,10 @@ async function withFullPageFrame<T>(context: ExtendedBrowserCommandContext, acti
 			return await action()
 		} finally {
 			await provider.setViewport(viewport)
-			await browser.execute((prev: string) => {
-				document.querySelector('iframe[data-vitest]')!.parentElement!.style.cssText = prev
+			await browser.execute((prev: { container: string; iframe: string }) => {
+				const iframe = document.querySelector<HTMLIFrameElement>('iframe[data-vitest]')!
+				iframe.parentElement!.style.cssText = prev.container
+				iframe.style.cssText = prev.iframe
 			}, prev)
 		}
 	} finally {

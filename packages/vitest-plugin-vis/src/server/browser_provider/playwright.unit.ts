@@ -5,7 +5,13 @@ function setup({ viewport = { width: 800, height: 600 } as { width: number; heig
 	const screenshot = vi.fn(async () => Buffer.from(''))
 	const container = { offsetWidth: 800, offsetHeight: 600, style: { cssText: 'width: 800px;' } as any }
 	const contentDocument = { documentElement: { scrollWidth: 1500, scrollHeight: 1000 } }
-	const el = { parentElement: container, contentDocument }
+	const el = {
+		offsetWidth: 800,
+		offsetHeight: 600,
+		style: { cssText: 'width: var(--viewport-width);' } as any,
+		parentElement: container,
+		contentDocument,
+	}
 	const owner = {
 		screenshot,
 		evaluate: vi.fn(async (fn: (el: any, arg: any) => any, arg: any) => fn(el, arg)),
@@ -16,7 +22,7 @@ function setup({ viewport = { width: 800, height: 600 } as { width: number; heig
 		viewportSize: vi.fn(() => viewport),
 		setViewportSize: vi.fn(async () => {}),
 	}
-	return { api: playwright({ page, iframe } as any), iframe, page, owner, container, screenshot }
+	return { api: playwright({ page, iframe } as any), iframe, page, owner, container, el, screenshot }
 }
 
 it('passes mask locators and color to the subject screenshot', async () => {
@@ -52,24 +58,38 @@ it('keeps the viewport size when fullPage is not set', async () => {
 })
 
 it('grows the iframe and the viewport to the content for fullPage, then restores them', async () => {
-	const { api, page, container, screenshot } = setup()
+	const { api, page, container, el, screenshot } = setup()
 	screenshot.mockImplementationOnce(async () => {
-		expect(container.style.width).toBe('1500px')
-		expect(container.style.height).toBe('1000px')
-		expect(container.style.transform).toBe('none')
+		// Vitest 4 sizes the iframe through its container, Vitest 5 through the iframe itself.
+		for (const node of [container, el]) {
+			expect(node.style.width).toBe('1500px')
+			expect(node.style.height).toBe('1000px')
+			expect(node.style.transform).toBe('none')
+		}
 		return Buffer.from('')
 	})
 	await api.takePageScreenshot('/root', 'a.png', { fullPage: true })
 	expect(page.setViewportSize.mock.calls).toEqual([[{ width: 1500, height: 1000 }], [{ width: 800, height: 600 }]])
 	expect(container.style.cssText).toBe('width: 800px;')
+	expect(el.style.cssText).toBe('width: var(--viewport-width);')
+})
+
+it('sizes the frame from the iframe, not its container', async () => {
+	const { api, page, el } = setup({ viewport: { width: 1280, height: 720 } })
+	el.offsetWidth = 1280
+	el.offsetHeight = 720
+	el.contentDocument.documentElement.scrollWidth = 1280
+	await api.takePageScreenshot('/root', 'a.png', { fullPage: true })
+	expect(page.setViewportSize.mock.calls).toEqual([[{ width: 1280, height: 1000 }], [{ width: 1280, height: 720 }]])
 })
 
 it('restores the state when the screenshot fails', async () => {
-	const { api, page, container, screenshot } = setup()
+	const { api, page, container, el, screenshot } = setup()
 	screenshot.mockRejectedValueOnce(new Error('boom'))
 	await expect(api.takePageScreenshot('/root', 'a.png', { fullPage: true })).rejects.toThrow('boom')
 	expect(page.setViewportSize).toHaveBeenLastCalledWith({ width: 800, height: 600 })
 	expect(container.style.cssText).toBe('width: 800px;')
+	expect(el.style.cssText).toBe('width: var(--viewport-width);')
 })
 
 it('does not change the viewport when the page has none', async () => {
