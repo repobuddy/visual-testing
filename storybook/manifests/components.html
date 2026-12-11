@@ -4474,7 +4474,7 @@ So merge `visAnnotations` into `.storybook/preview.ts`, and keep only `vis.setup
 You can do that in either of these ways:
 
 1. **Recommended:** use `definePreview({ addons: [addonVis({ auto: true })] })` in `preview.ts` even while your stories stay CSF 3. The pattern is the same as in [Basic Setup for CSF Next](#basic-setup-for-csf-next).
-2. **Minimal:** import `visAnnotations` from `storybook-addon-vis/vitest-setup` and spread it into a classic preview export, for example `export default { ...visAnnotations, tags: [&#39;snapshot&#39;] }`.
+2. **Minimal:** import `visAnnotations` from `storybook-addon-vis` (not from `storybook-addon-vis/vitest-setup`, which imports `vitest` and breaks `storybook dev`) and spread it into a classic preview export, for example `export default { ...visAnnotations, tags: [&#39;snapshot&#39;] }`.
 
 For [Storybook], you need to add the addon to your `.storybook/main.ts`:
 ```ts
