@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { themes } from 'storybook/theming'
 
 import '../src/tailwind.css'
-import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+import { visAnnotations } from 'storybook-addon-vis'
 
 const cleanup = () => {
 	const existing = globalThis.document.querySelector('style[data-theme-css]')

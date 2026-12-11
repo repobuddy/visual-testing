@@ -74,7 +74,7 @@ vis.setup()
 ```ts
 // .storybook/preview.ts
 import type { Preview } from '@storybook/react-vite'
-import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+import { visAnnotations } from 'storybook-addon-vis'
 
 const preview: Preview = { ...visAnnotations }
 

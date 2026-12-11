@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite'
-import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+import { visAnnotations } from 'storybook-addon-vis'
 
 const preview: Preview = {
 	// Merged here so Storybook's Vitest addon picks it up: no `setProjectAnnotations()` in `vitest.setup.ts`.

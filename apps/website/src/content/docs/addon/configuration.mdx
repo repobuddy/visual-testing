@@ -76,14 +76,16 @@ The project annotations go in `.storybook/preview.ts`. See the next section.
 
 Because of that, a Vitest setup file must not call `setProjectAnnotations()`. Storybook 11 throws `SB_ADDON_VITEST_0002` (`ProjectAnnotationsAlreadyAppliedError`) when it does. See the [Storybook migration note](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#vitest-addon-setprojectannotations-must-not-be-called-in-setup-files).
 
-So merge `visAnnotations` from `storybook-addon-vis/vitest-setup` into `.storybook/preview.ts`, and keep only `vis.setup()` in the Vitest setup file. Do not call `beforeAll(annotations.beforeAll)` or import addon previews such as `@storybook/addon-a11y/preview` there. Register those addons in `.storybook/main.ts` instead.
+So merge `visAnnotations` from `storybook-addon-vis` into `.storybook/preview.ts`, and keep only `vis.setup()` in the Vitest setup file. Do not call `beforeAll(annotations.beforeAll)` or import addon previews such as `@storybook/addon-a11y/preview` there. Register those addons in `.storybook/main.ts` instead.
+
+Import `visAnnotations` from the main entry, not from `storybook-addon-vis/vitest-setup`. That entry imports `vitest`, and `storybook dev` then fails on every story with `Cannot read properties of undefined (reading 'customEqualityTesters')`, because `storybook/test` has already set up Vitest's matcher state.
 
 If you use CSF Next, use `definePreview({ addons: [addonVis({ auto: true })] })` instead. It carries `visAnnotations` already. See the [CSF Next guide](/visual-testing/addon/guides/csf-next/).
 
 ```ts
 // .storybook/preview.ts
 import type { Preview } from '@storybook/react-vite'
-import { visAnnotations } from 'storybook-addon-vis/vitest-setup'
+import { visAnnotations } from 'storybook-addon-vis'
 
 const preview: Preview = {
 	...visAnnotations,
