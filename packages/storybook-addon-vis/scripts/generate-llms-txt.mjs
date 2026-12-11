@@ -259,6 +259,10 @@ const DOC_PAGES = {
 		'apps/website/src/content/docs/plugin/reference/client-api.mdx',
 	'packages/vitest-plugin-vis/src/shared/types.ts#SetupVisOptions':
 		'apps/website/src/content/docs/plugin/reference/client-api.mdx',
+	'packages/vitest-plugin-vis/src/shared/types.ts#ThemeCleanup':
+		'apps/website/src/content/docs/plugin/reference/client-api.mdx',
+	'packages/vitest-plugin-vis/src/shared/types.ts#ThemeResult':
+		'apps/website/src/content/docs/plugin/reference/client-api.mdx',
 	'ssim.js#SsimDiffOptions': 'apps/website/src/content/docs/plugin/reference/client-api.mdx',
 	'packages/vitest-plugin-vis/src/shared/types.ts#PixelDiffOptions':
 		'apps/website/src/content/docs/plugin/reference/client-api.mdx',
