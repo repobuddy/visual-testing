@@ -64,6 +64,8 @@ export default defineConfig({
 })
 ```
 
+On Vitest 5, put `api: { allowWrite: true }` under `test` instead of `test.browser`: Vitest 5 removed `browser.api`.
+
 ```ts
 // .storybook/vitest.setup.ts
 import { vis } from 'storybook-addon-vis/vitest-setup'

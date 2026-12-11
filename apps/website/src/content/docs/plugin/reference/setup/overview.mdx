@@ -16,3 +16,18 @@ When you import `vitest-plugin-vis/setup`, it augments `expect` and `page` to pr
 - [`expect().toMatchImageSnapshot()`](/visual-testing/plugin/reference/matchers/expect-to-match-image-snapshot/): match the image snapshot.
 - [`page.toMatchImageSnapshot()`](/visual-testing/plugin/reference/matchers/page-to-match-image-snapshot/): match the image snapshot of the page.
 - [`page.hasImageSnapshot()`](/visual-testing/plugin/reference/matchers/has-image-snapshot/): check if the image snapshot exists.
+
+### How the matcher is typed
+
+`toMatchImageSnapshot()` is declared on the global `Chai.Assertion` interface.
+Vitest builds its `Assertion` type from `Chai.Assertion` in both Vitest 4 and Vitest 5, so one declaration works on both.
+
+The `declare module 'vitest'` form that the [Vitest guide on extending matchers](https://vitest.dev/guide/extending-matchers) uses cannot cover both versions:
+
+- Vitest 4 declares `Matchers<T>` and `Assertion<T>`, and Vitest 5 declares `Matchers<R, T>` and `Assertion<R, T>`.
+  TypeScript requires every declaration of an interface to have the same type parameters, so a declaration written for one version fails on the other (TS2428).
+- Vitest 5 no longer reads the global `jest.Matchers` interface that earlier versions of this plugin extended.
+
+One side effect: chain words also carry the matcher in types, so `expect(x).to.be.toMatchImageSnapshot()` type-checks.
+
+`storybook/test` has its own `Assertion<T>` type, so `storybook-addon-vis/matcher` also extends that one.
