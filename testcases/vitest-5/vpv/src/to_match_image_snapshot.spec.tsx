@@ -1,0 +1,58 @@
+import { it } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { setAutoSnapshotOptions } from 'vitest-plugin-vis'
+import { Button } from './Button.tsx'
+
+it('container snapshot', async ({ expect }) => {
+	const { container } = await render(<Button label="Button" />)
+	await expect(container).toMatchImageSnapshot()
+})
+
+it('subject snapshot', async ({ expect }) => {
+	const { getByTestId } = await render(<Button label="Button" data-testid="subject" />)
+	const subject = getByTestId('subject')
+	await expect(subject).toMatchImageSnapshot()
+})
+
+it('can skip await', async ({ expect }) => {
+	const { getByTestId } = await render(<Button label="Button" data-testid="subject" />)
+	const subject = getByTestId('subject')
+	await expect(subject).toMatchImageSnapshot()
+})
+
+it('take snapshot of the whole body', async ({ expect }) => {
+	page.render(<Button primary label="Button" />)
+	await expect(document.body).toMatchImageSnapshot()
+})
+
+it('uses options set in vis()', async ({ expect }) => {
+	setAutoSnapshotOptions(false)
+	const hasSnapshot = await page.hasImageSnapshot({ snapshotKey: '1' })
+	const screen = await page.render(<div data-testid="subject">hello</div>)
+	const subject = screen.getByTestId('subject')
+	if (!hasSnapshot) {
+		await expect(subject).toMatchImageSnapshot({ snapshotKey: '1' })
+	}
+
+	subject.element().innerHTML = 'world'
+
+	await expect(subject)
+		.toMatchImageSnapshot({
+			expectToFail: true,
+			snapshotKey: '1',
+		})
+		.then(
+			() => {
+				throw new Error('Should not reach')
+			},
+			(error) => {
+				expect(error.message).toMatch(
+					`Options:    failureThreshold: 0.01 percent
+           timeout: 60000 ms
+           comparisonMethod: ssim
+           diffOptions: {"ssim":"bezkrovny"}`,
+				)
+			},
+		)
+})

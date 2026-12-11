@@ -13,9 +13,16 @@
 	},
 	"packageRules": [
 		{
-			"description": "This repo publishes storybook-addon-vis and vitest-plugin-vis with vitest ^4 peer ranges and Storybook addon-vitest; keep vitest and @vitest/* on v4 until the libraries and Storybook support v5.",
+			"description": "The workspace develops and tests storybook-addon-vis and vitest-plugin-vis on Vitest 4, the low end of their `^4 || ^5` peer range; keep vitest and @vitest/* on v4 there. testcases/vitest-5 covers Vitest 5.",
 			"matchPackageNames": ["vitest", "@vitest/*"],
+			"matchFileNames": ["!testcases/vitest-5/**"],
 			"allowedVersions": "<5"
+		},
+		{
+			"description": "testcases/vitest-5 runs both packages on Vitest 5 (scripts/testcase-vitest-5.sh); keep it on v5.",
+			"matchPackageNames": ["vitest", "@vitest/*"],
+			"matchFileNames": ["testcases/vitest-5/**"],
+			"allowedVersions": "<6"
 		},
 		{
 			"description": "Hold webdriverio below 10 until @vitest/browser-webdriverio supports WebdriverIO 10: it calls browser.switchFrame, which WebdriverIO 10 removed for BiDi sessions. Delete this rule once it does.",

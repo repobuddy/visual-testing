@@ -1,0 +1,13 @@
+# A standalone workspace, outside the repo's workspace (its `testcases/*` glob does not reach here).
+# scripts/testcase-vitest-5.sh copies this folder out of the repo, adds `overrides` that point
+# vitest-plugin-vis and storybook-addon-vis at the packed tarballs, installs Vitest 5 and runs both testcases.
+packages:
+  - vpv
+  - storybook
+
+# The same supply-chain soak as the repo's pnpm-workspace.yaml.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+allowBuilds:
+  esbuild: true

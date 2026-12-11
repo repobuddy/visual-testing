@@ -180,13 +180,31 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run build --filter=website
 
+  # The repo's workspace runs on Vitest 4. This runs testcases/vitest-5 on Vitest 5, outside the workspace,
+  # against the packed packages, so a change that breaks Vitest 5 users fails here.
+  vitest-5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs.pr_number) || github.ref }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install playwright browsers
+        uses: repobuddy/.github/.github/actions/setup-playwright@v2
+      - run: pnpm testcase:vitest5
+
   all-checks:
-    needs: [verify, build-site]
+    needs: [verify, build-site, vitest-5]
     runs-on: ubuntu-latest
     if: always()
     steps:
       - name: All checks passed
         run: |
-          if [[ "${{ needs.verify.result }}" != "success" || "${{ needs.build-site.result }}" != "success" ]]; then
+          if [[ "${{ needs.verify.result }}" != "success" || "${{ needs.build-site.result }}" != "success" || "${{ needs.vitest-5.result }}" != "success" ]]; then
             exit 1
           fi
