@@ -70,7 +70,12 @@ if (location.pathname === "/visual-testing/pr-preview/pr-1085/" && new URLSearch
 </ul>
 <h3 id="patch-changes">Patch Changes</h3>
 <ul>
-<li>Updated dependencies [<a href="https://github.com/repobuddy/visual-testing/commit/48015b1fc6a9b93a20f1fe47ed533dc4be3901bc"><code>48015b1</code></a>]:
+<li>
+<p><a href="https://github.com/repobuddy/visual-testing/pull/1081">#1081</a> <a href="https://github.com/repobuddy/visual-testing/commit/6ff1f25256834d0514df25da660e1d359503e6ec"><code>6ff1f25</code></a> Thanks <a href="https://github.com/luizfnascimento">@luizfnascimento</a>! - Import <code>visAnnotations</code> from <code>storybook-addon-vis</code> in <code>.storybook/preview.ts</code> in the docs and test cases.</p>
+<p><code>storybook-addon-vis/vitest-setup</code> imports <code>vitest</code>. In <code>storybook dev</code>, <code>storybook/test</code> has already defined <code>Symbol.for('matchers-object')</code>, so Vitest skips defining its Jest matchers object and every story fails with <code>Cannot read properties of undefined (reading 'customEqualityTesters')</code>. The main entry exports the same <code>visAnnotations</code> without importing <code>vitest</code>.</p>
+</li>
+<li>
+<p>Updated dependencies [<a href="https://github.com/repobuddy/visual-testing/commit/48015b1fc6a9b93a20f1fe47ed533dc4be3901bc"><code>48015b1</code></a>]:</p>
 <ul>
 <li>vitest-plugin-vis@6.1.0</li>
 </ul>
