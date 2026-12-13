@@ -1,0 +1,98 @@
+{
+  "components": {
+    "example-header": {
+      "id": "example-header",
+      "name": "Header",
+      "path": "./src/stories/Header.stories.ts",
+      "import": "import { Header } from './Header.tsx';\nimport { fn } from 'storybook/test';",
+      "stories": {
+        "example-header--logged-in": {
+          "id": "example-header--logged-in",
+          "name": "Logged In",
+          "snippet": "const LoggedIn = () => (\n  <Header\n    onLogin={fn()}\n    onLogout={fn()}\n    onCreateAccount={fn()}\n    user={{\n    \tname: 'Jane Doe',\n    }}\n  />\n);",
+          "template": [
+            "const LoggedIn = () => (\n  <Header",
+            {
+              "kind": "attr",
+              "arg": "onLogin",
+              "text": "\n    onLogin={fn()}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onLogout",
+              "text": "\n    onLogout={fn()}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onCreateAccount",
+              "text": "\n    onCreateAccount={fn()}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "user",
+              "text": "\n    user={{\n    \tname: 'Jane Doe',\n    }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onLogin",
+                "onLogout",
+                "onCreateAccount",
+                "user"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ]
+        },
+        "example-header--logged-out": {
+          "id": "example-header--logged-out",
+          "name": "Logged Out",
+          "snippet": "const LoggedOut = () => (\n  <Header onLogin={fn()} onLogout={fn()} onCreateAccount={fn()} />\n);",
+          "template": [
+            "const LoggedOut = () => (\n  <Header",
+            {
+              "kind": "attr",
+              "arg": "onLogin",
+              "text": " onLogin={fn()}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "onLogout",
+              "text": " onLogout={fn()}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "onCreateAccount",
+              "text": " onCreateAccount={fn()}",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onLogin",
+                "onLogout",
+                "onCreateAccount"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}
