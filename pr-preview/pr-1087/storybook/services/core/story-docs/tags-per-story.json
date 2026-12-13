@@ -1,0 +1,36 @@
+{
+  "components": {
+    "tags-per-story": {
+      "id": "tags-per-story",
+      "name": "perstory",
+      "path": "./src/client/storybook/per_story.stories.tsx",
+      "stories": {
+        "tags-per-story--take-snapshot": {
+          "id": "tags-per-story--take-snapshot",
+          "name": "Take Snapshot",
+          "snippet": "const TakeSnapshot = () => <div data-testid=\"subject\">unit test</div>;",
+          "template": [
+            "const TakeSnapshot = () => <div data-testid=\"subject\">unit test</div>;"
+          ]
+        },
+        "tags-per-story--skip-snapshot": {
+          "id": "tags-per-story--skip-snapshot",
+          "name": "Skip Snapshot",
+          "snippet": "const SkipSnapshot = () => <div data-testid=\"subject\">unit test</div>;",
+          "template": [
+            "const SkipSnapshot = () => <div data-testid=\"subject\">unit test</div>;"
+          ]
+        },
+        "tags-per-story--last-win": {
+          "id": "tags-per-story--last-win",
+          "name": "Last Win",
+          "snippet": "const LastWin = () => <div data-testid=\"subject\">unit test</div>;",
+          "template": [
+            "const LastWin = () => <div data-testid=\"subject\">unit test</div>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}
