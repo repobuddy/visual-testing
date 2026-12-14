@@ -1,0 +1,14 @@
+{
+  "components": {
+    "utils-hasimagesnapshot": {
+      "id": "utils-hasimagesnapshot",
+      "path": "./src/client/has_image_snapshot.stories.tsx",
+      "name": "hasImageSnapshot",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nsrc/client/has_image_snapshot.stories.tsx: (6:0)\n> 6 | export default {\n    | ^\n\n./src/client/has_image_snapshot.stories.tsx:\nimport type { StoryObj } from '@storybook/react-vite'\nimport React from 'react'\nimport { expect } from 'storybook/test'\nimport { hasImageSnapshot } from '#storybook-addon-vis'\n\nexport default {\n\ttitle: 'utils/hasImageSnapshot',\n\trender: () => <div data-testid=\"subject\">unit</div>,\n}\n\nexport const AlwaysFalseInStorybook: StoryObj = {\n\t// When running in storybook, `page.hasImageSnapshot` always returns `false`.\n\t// This is because there is no way to get snapshot information when running in storybook.\n\tloaders: [async () => ({ hasImageSnapshot: await hasImageSnapshot() })],\n\trender: (_, { loaded: { hasImageSnapshot } }) => <div data-testid=\"subject\">{String(hasImageSnapshot)}</div>,\n\tplay: async ({ canvas }) => {\n\t\tconst subject = canvas.getByTestId('subject')\n\t\texpect(subject).toHaveTextContent('false')\n\t},\n}\n"
+      }
+    }
+  }
+}
