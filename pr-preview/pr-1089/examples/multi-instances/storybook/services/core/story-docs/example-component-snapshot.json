@@ -1,0 +1,70 @@
+{
+  "components": {
+    "example-component-snapshot": {
+      "id": "example-component-snapshot",
+      "name": "Button",
+      "path": "./src/component_snapshot.stories.tsx",
+      "import": "import { Button } from './Button.tsx';",
+      "stories": {
+        "example-component-snapshot--primary": {
+          "id": "example-component-snapshot--primary",
+          "name": "Primary",
+          "snippet": "const Primary = () => <Button primary label=\"Button\" />;",
+          "template": [
+            "const Primary = () => <Button",
+            {
+              "kind": "attr",
+              "arg": "primary",
+              "text": " primary",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "label",
+              "text": " label=\"Button\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "primary",
+                "label"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "example-component-snapshot--secondary": {
+          "id": "example-component-snapshot--secondary",
+          "name": "Secondary",
+          "snippet": "const Secondary = () => <Button label=\"Button2\" />;",
+          "template": [
+            "const Secondary = () => <Button",
+            {
+              "kind": "attr",
+              "arg": "label",
+              "text": " label=\"Button2\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "label"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}
