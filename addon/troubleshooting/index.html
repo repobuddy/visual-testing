@@ -71,6 +71,15 @@ This repository does not test them.</p>
 <p>or hoist only the <code dir="auto">pathe</code> package:</p>
 <div class="expressive-code"><figure class="frame has-title not-content"><figcaption class="header"><span class="title">.npmrc</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">hoist-pattern[]</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">=</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">pathe</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="hoist-pattern[] = pathe"><div></div></button></div></figure></div>
 <blockquote>
+<p>Cannot read properties of undefined (reading ‘customEqualityTesters’)</p>
+</blockquote>
+<p>Every story fails with this error in <code dir="auto">storybook dev</code> when <code dir="auto">.storybook/preview.ts</code> imports <code dir="auto">visAnnotations</code> from <code dir="auto">storybook-addon-vis/vitest-setup</code>.
+That entry imports <code dir="auto">vitest</code>, and <code dir="auto">storybook/test</code> has already defined <code dir="auto">Symbol.for('matchers-object')</code>, so Vitest skips defining its own Jest matchers object.</p>
+<p>Import <code dir="auto">visAnnotations</code> from <code dir="auto">storybook-addon-vis</code> instead:</p>
+<div class="expressive-code"><figure class="frame has-title not-content"><figcaption class="header"><span class="title">.storybook/preview.ts</span></figcaption><pre data-language="ts"><code><div class="ec-line"><div class="code"><span style="--0:#C792EA;--1:#8844AE">import</span><span style="--0:#D6DEEB;--1:#403F53"> { visAnnotations } </span><span style="--0:#C792EA;--1:#8844AE">from</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#D9F5DD;--1:#111111">'</span><span style="--0:#ECC48D;--1:#984E4D">storybook-addon-vis</span><span style="--0:#D9F5DD;--1:#111111">'</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="import { visAnnotations } from &#x27;storybook-addon-vis&#x27;"><div></div></button></div></figure></div>
+<p>The docs for 5.0.0 showed the <code dir="auto">vitest-setup</code> import, so a preview file written from them has this problem.
+See <a href="/visual-testing/addon/reference/vis-annotations/"><code dir="auto">visAnnotations</code></a>.</p>
+<blockquote>
 <p>It takes empty snapshots on Vitest tests</p>
 </blockquote>
 <p>Your tests are captured as if they were stories when the auto snapshot is on for them.
