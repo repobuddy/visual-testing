@@ -78,7 +78,7 @@ Because of that, a Vitest setup file must not call `setProjectAnnotations()`. St
 
 So merge `visAnnotations` from `storybook-addon-vis` into `.storybook/preview.ts`, and keep only `vis.setup()` in the Vitest setup file. Do not call `beforeAll(annotations.beforeAll)` or import addon previews such as `@storybook/addon-a11y/preview` there. Register those addons in `.storybook/main.ts` instead.
 
-Import `visAnnotations` from the main entry, not from `storybook-addon-vis/vitest-setup`. That entry imports `vitest`, and `storybook dev` then fails on every story with `Cannot read properties of undefined (reading 'customEqualityTesters')`, because `storybook/test` has already set up Vitest's matcher state.
+Import `visAnnotations` from the main entry, not from `storybook-addon-vis/vitest-setup`. That entry imports `vitest`, and `storybook dev` then fails on every story with `Cannot read properties of undefined (reading 'customEqualityTesters')`, because `storybook/test` has already defined `Symbol.for('matchers-object')`, so Vitest skips defining its own Jest matchers object.
 
 If you use CSF Next, use `definePreview({ addons: [addonVis({ auto: true })] })` instead. It carries `visAnnotations` already. See the [CSF Next guide](/visual-testing/addon/guides/csf-next/).
 

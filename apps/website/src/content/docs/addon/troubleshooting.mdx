@@ -28,6 +28,21 @@ or hoist only the `pathe` package:
 hoist-pattern[] = pathe
 ```
 
+> Cannot read properties of undefined (reading 'customEqualityTesters')
+
+Every story fails with this error in `storybook dev` when `.storybook/preview.ts` imports `visAnnotations` from `storybook-addon-vis/vitest-setup`.
+That entry imports `vitest`, and `storybook/test` has already defined `Symbol.for('matchers-object')`, so Vitest skips defining its own Jest matchers object.
+
+Import `visAnnotations` from `storybook-addon-vis` instead:
+
+```ts
+// .storybook/preview.ts
+import { visAnnotations } from 'storybook-addon-vis'
+```
+
+The docs for 5.0.0 showed the `vitest-setup` import, so a preview file written from them has this problem.
+See [`visAnnotations`](/visual-testing/addon/reference/vis-annotations/).
+
 > It takes empty snapshots on Vitest tests
 
 Your tests are captured as if they were stories when the auto snapshot is on for them.
