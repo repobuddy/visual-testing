@@ -96,7 +96,7 @@
 		"type-plus": "8.0.2"
 	},
 	"devDependencies": {
-		"@repobuddy/storybook": "^2.35.0",
+		"@repobuddy/storybook": "^3.0.0",
 		"@repobuddy/typescript": "^2.2.2",
 		"@storybook-community/storybook-dark-mode": "^8.0.0",
 		"@storybook/addon-docs": "^11.0.1",
