@@ -98,7 +98,7 @@
 		"vitest-plugin-vis": "workspace:^"
 	},
 	"devDependencies": {
-		"@repobuddy/storybook": "^2.35.0",
+		"@repobuddy/storybook": "^3.0.0",
 		"@storybook-community/storybook-dark-mode": "^8.0.0",
 		"@storybook/addon-docs": "^11.0.1",
 		"@storybook/addon-vitest": "^11.0.1",
