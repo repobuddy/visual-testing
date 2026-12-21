@@ -36,7 +36,7 @@
 		"@vitest/browser-playwright": "^5.1.2",
 		"@vitest/coverage-v8": "^5.1.2",
 		"globals": "^17.11.0",
-		"playwright": "1.66.0",
+		"playwright": "1.66.1",
 		"storybook": "^11.0.1",
 		"storybook-addon-vis": "*",
 		"typescript": "^6.0.3",
