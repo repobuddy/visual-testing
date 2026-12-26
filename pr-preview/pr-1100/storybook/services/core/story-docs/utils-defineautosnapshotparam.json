@@ -1,0 +1,52 @@
+{
+  "components": {
+    "utils-defineautosnapshotparam": {
+      "id": "utils-defineautosnapshotparam",
+      "name": "defineAutoSnapshotParam",
+      "path": "./src/client/storybook/param.stories.tsx",
+      "stories": {
+        "utils-defineautosnapshotparam--set-failure-threshold": {
+          "id": "utils-defineautosnapshotparam--set-failure-threshold",
+          "name": "Set Failure Threshold",
+          "snippet": "const SetFailureThreshold = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"subject\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);",
+          "template": [
+            "const SetFailureThreshold = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"subject\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);"
+          ]
+        },
+        "utils-defineautosnapshotparam--set-failure-threshold-by-percentage": {
+          "id": "utils-defineautosnapshotparam--set-failure-threshold-by-percentage",
+          "name": "Set Failure Threshold By Percentage",
+          "snippet": "const SetFailureThresholdByPercentage = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"subject\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);",
+          "template": [
+            "const SetFailureThresholdByPercentage = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"subject\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);"
+          ]
+        },
+        "utils-defineautosnapshotparam--does-not-apply-to-snapshot-in-play": {
+          "id": "utils-defineautosnapshotparam--does-not-apply-to-snapshot-in-play",
+          "name": "Does Not Apply To Snapshot In Play",
+          "snippet": "const DoesNotApplyToSnapshotInPlay = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"subject\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);",
+          "template": [
+            "const DoesNotApplyToSnapshotInPlay = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"subject\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);"
+          ]
+        },
+        "utils-defineautosnapshotparam--use-ssim": {
+          "id": "utils-defineautosnapshotparam--use-ssim",
+          "name": "Use Ssim",
+          "snippet": "const UseSsim = () => <div data-testid=\"subject\">unit test</div>;",
+          "template": [
+            "const UseSsim = () => <div data-testid=\"subject\">unit test</div>;"
+          ]
+        },
+        "utils-defineautosnapshotparam--set-subject": {
+          "id": "utils-defineautosnapshotparam--set-subject",
+          "name": "Set Subject",
+          "snippet": "const SetSubject = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"alt\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);",
+          "template": [
+            "const SetSubject = (_, { loaded: { hasImageSnapshot } }) => (\n\t<div data-testid=\"alt\">{hasImageSnapshot ? 'unit text' : 'unit test'}</div>\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}
