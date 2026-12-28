@@ -28,13 +28,7 @@ afterEach(() => {
 })
 
 function writeSnapshotFile(dir: string, filename: string, root = tmpRoot) {
-	const folder = join(root, dir, 'button.stories.tsx')
-	mkdirSync(folder, { recursive: true })
-	writeFileSync(join(folder, filename), '')
-}
-
-function writeNestedSnapshotFile(dir: string, relativePath: string, root = tmpRoot) {
-	const filePath = join(root, dir, 'button.stories.tsx', relativePath)
+	const filePath = join(root, dir, 'button.stories.tsx', filename)
 	mkdirSync(join(filePath, '..'), { recursive: true })
 	writeFileSync(filePath, '')
 }
@@ -130,10 +124,10 @@ it('names the story folder lookup after the story name, lowercased with other ch
 })
 
 it('lists CSF Next snapshots stored under the story folder for a story with story.test()', async ({ expect }) => {
-	writeNestedSnapshotFile('__baselines__', 'snap/base-story-x.png')
-	writeNestedSnapshotFile('__results__', 'snap/base-story-x.png')
-	writeNestedSnapshotFile('__diffs__', 'snap/base-story-x.png')
-	writeNestedSnapshotFile('__baselines__', 'other/base-story-x.png')
+	writeSnapshotFile('__baselines__', 'snap/base-story-x.png')
+	writeSnapshotFile('__results__', 'snap/base-story-x.png')
+	writeSnapshotFile('__diffs__', 'snap/base-story-x.png')
+	writeSnapshotFile('__baselines__', 'other/base-story-x.png')
 
 	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
 	const results = await server.getImageSnapshotResults('Snap', './src/button.stories.tsx')
@@ -146,9 +140,9 @@ it('lists CSF Next snapshots stored under the story folder for a story with stor
 })
 
 it('lists CSF Next child test snapshots stored under the parent story folder', async ({ expect }) => {
-	writeNestedSnapshotFile('__baselines__', 'snap/opts-back-in-x.png')
-	writeNestedSnapshotFile('__baselines__', 'snap/base-story-x.png')
-	writeNestedSnapshotFile('__baselines__', 'variant-one-x.png')
+	writeSnapshotFile('__baselines__', 'snap/opts-back-in-x.png')
+	writeSnapshotFile('__baselines__', 'snap/base-story-x.png')
+	writeSnapshotFile('__baselines__', 'variant-one-x.png')
 
 	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
 	const results = await server.getImageSnapshotResults('opts back in', './src/button.stories.tsx')
