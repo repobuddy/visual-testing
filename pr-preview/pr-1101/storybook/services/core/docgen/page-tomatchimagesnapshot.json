@@ -1,0 +1,14 @@
+{
+  "components": {
+    "page-tomatchimagesnapshot": {
+      "id": "page-tomatchimagesnapshot",
+      "path": "./src/client/page/to_match_image_snapshot.stories.tsx",
+      "name": "toMatchImageSnapshot",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nsrc/client/page/to_match_image_snapshot.stories.tsx: (5:0)\n> 5 | export default {\n    | ^\n\n./src/client/page/to_match_image_snapshot.stories.tsx:\nimport type { StoryObj } from '@storybook/react-vite'\nimport React from 'react'\nimport { page } from '#storybook-addon-vis'\n\nexport default {\n\ttitle: 'page/toMatchImageSnapshot',\n}\n\nexport const FullPage: StoryObj = {\n\trender: () => {\n\t\treturn <div style={{ height: '1000px', backgroundColor: 'greenyellow' }}>hello world</div>\n\t},\n\tasync play() {\n\t\tawait page.toMatchImageSnapshot({\n\t\t\tfullPage: true,\n\t\t})\n\t},\n}\n"
+      }
+    }
+  }
+}
