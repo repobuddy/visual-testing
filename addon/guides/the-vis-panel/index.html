@@ -67,6 +67,8 @@ The panel registers only when <code dir="auto">CONFIG_TYPE</code> is <code dir="
 This is why the <a href="/visual-testing/addon/examples/">published Storybooks</a> have no Vis panel.</p>
 <p>The panel asks the Storybook server for the snapshot images of the selected story.
 It reads them from the snapshot folders, so it shows what the last Vitest run wrote.
+Stories written with CSF Next <code dir="auto">story.test()</code> keep those images under <code dir="auto">&lt;story&gt;/</code>, such as <code dir="auto">snap/base-story-&lt;key&gt;.png</code>.
+The panel reads that layout as well as <code dir="auto">&lt;story&gt;-&lt;key&gt;.png</code>.
 Run Vitest, then press refresh in the panel.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="read-it">Read it</h2><a class="sl-anchor-link" href="#read-it"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Read it”</span></a></div>
 <p>The panel groups images by snapshot, labelled with the snapshot root and the file name, for example <code dir="auto">(linux) button.stories.tsx</code>.</p>
