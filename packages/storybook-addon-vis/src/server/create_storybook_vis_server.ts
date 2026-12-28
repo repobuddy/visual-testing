@@ -47,29 +47,22 @@ export function createStorybookVisServer(options: StorybookVisOptions) {
 				})
 				.flatMap(({ snapshotRootDir, snapshotSubpath }) => {
 					const taskId = name.replace(/[^a-z0-9]/gi, '-').toLowerCase()
-					const results: ImageSnapshotResults[] = []
-					for (const [taskGlob, fileTaskId] of [
-						[`${taskId}-*.png`, taskId],
-						[`${taskId}/base-story-*.png`, 'base-story'],
-						[`*/${taskId}-*.png`, taskId],
-					] as const) {
-						const baselineGlob = resolve(snapshotRootDir, BASELINE_DIR, snapshotSubpath, taskGlob)
-						const resultGlob = resolve(snapshotRootDir, RESULT_DIR, snapshotSubpath, taskGlob)
-						const diffGlob = resolve(snapshotRootDir, DIFF_DIR, snapshotSubpath, taskGlob)
+					const taskGlob = `{${taskId}-*.png,${taskId}/base-story-*.png,*/${taskId}-*.png}`
+					const baselineGlob = resolve(snapshotRootDir, BASELINE_DIR, snapshotSubpath, taskGlob)
+					const resultGlob = resolve(snapshotRootDir, RESULT_DIR, snapshotSubpath, taskGlob)
+					const diffGlob = resolve(snapshotRootDir, DIFF_DIR, snapshotSubpath, taskGlob)
 
-						const taskIdRegex = new RegExp(`${fileTaskId}-[^-]*.png$`)
-						const isSnapshotFile = (filePath: string) =>
-							taskIdRegex.test(filePath) && !filePath.endsWith(REVIEW_IMAGE_SUFFIX)
-						const baselineFiles = globSync(baselineGlob).filter(isSnapshotFile)
-						const resultFiles = globSync(resultGlob).filter(isSnapshotFile)
-						const diffFiles = globSync(diffGlob).filter(isSnapshotFile)
-						results.push(
-							...baselineFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'baseline')),
-							...resultFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'result')),
-							...diffFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'diff')),
-						)
-					}
-					return results
+					const taskIdRegex = new RegExp(`(?:${taskId}|base-story)-[^-]*.png$`)
+					const isSnapshotFile = (filePath: string) =>
+						taskIdRegex.test(filePath) && !filePath.endsWith(REVIEW_IMAGE_SUFFIX)
+					const baselineFiles = globSync(baselineGlob).filter(isSnapshotFile)
+					const resultFiles = globSync(resultGlob).filter(isSnapshotFile)
+					const diffFiles = globSync(diffGlob).filter(isSnapshotFile)
+					return [
+						...baselineFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'baseline')),
+						...resultFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'result')),
+						...diffFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'diff')),
+					]
 				})
 		},
 	}
