@@ -33,6 +33,12 @@ function writeSnapshotFile(dir: string, filename: string, root = tmpRoot) {
 	writeFileSync(join(folder, filename), '')
 }
 
+function writeNestedSnapshotFile(dir: string, relativePath: string, root = tmpRoot) {
+	const filePath = join(root, dir, 'button.stories.tsx', relativePath)
+	mkdirSync(join(filePath, '..'), { recursive: true })
+	writeFileSync(filePath, '')
+}
+
 it('does not list the review image or the changed regions as a diff', async ({ expect }) => {
 	writeSnapshotFile('__baselines__', 'primary-1.png')
 	writeSnapshotFile('__diffs__', 'primary-1.png')
@@ -121,6 +127,33 @@ it('names the story folder lookup after the story name, lowercased with other ch
 	const results = await server.getImageSnapshotResults('My Story', './src/button.stories.tsx')
 
 	expect(results.map((r) => r.fileName)).toEqual(['my-story-1.png'])
+})
+
+it('lists CSF Next snapshots stored under the story folder for a story with story.test()', async ({ expect }) => {
+	writeNestedSnapshotFile('__baselines__', 'snap/base-story-x.png')
+	writeNestedSnapshotFile('__results__', 'snap/base-story-x.png')
+	writeNestedSnapshotFile('__diffs__', 'snap/base-story-x.png')
+	writeNestedSnapshotFile('__baselines__', 'other/base-story-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('Snap', './src/button.stories.tsx')
+
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([
+		['baseline', 'base-story-x.png'],
+		['result', 'base-story-x.png'],
+		['diff', 'base-story-x.png'],
+	])
+})
+
+it('lists CSF Next child test snapshots stored under the parent story folder', async ({ expect }) => {
+	writeNestedSnapshotFile('__baselines__', 'snap/opts-back-in-x.png')
+	writeNestedSnapshotFile('__baselines__', 'snap/base-story-x.png')
+	writeNestedSnapshotFile('__baselines__', 'variant-one-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('opts back in', './src/button.stories.tsx')
+
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([['baseline', 'opts-back-in-x.png']])
 })
 
 describe('resolves the same folders as vitest-plugin-vis (#1001)', () => {
