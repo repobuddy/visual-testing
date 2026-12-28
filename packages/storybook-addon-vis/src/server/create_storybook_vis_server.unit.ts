@@ -164,6 +164,22 @@ it('does not list a longer-prefixed sibling story file for Foo (foo-base-story)'
 	])
 })
 
+it('does not collapse a Default story with a child test also named default into one row', async ({ expect }) => {
+	writeSnapshotFile('__baselines__', 'default-x.png')
+	writeSnapshotFile('__baselines__', 'default/base-story-x.png')
+	writeSnapshotFile('__baselines__', 'default/default-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('Default', './src/button.stories.tsx')
+
+	// Flat default-x.png and default/default-x.png share a basename; including both
+	// collapses them into one Vis panel row. Keep the story's own snapshots only.
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([
+		['baseline', 'default-x.png'],
+		['baseline', 'base-story-x.png'],
+	])
+})
+
 describe('resolves the same folders as vitest-plugin-vis (#1001)', () => {
 	it('reads the default `__vis__/<platform>` folder when `snapshotRootDir` is not set', async ({ expect }) => {
 		vi.spyOn(process, 'cwd').mockReturnValue(tmpRoot)

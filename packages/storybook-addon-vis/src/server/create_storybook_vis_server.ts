@@ -71,16 +71,18 @@ export function createStorybookVisServer(options: StorybookVisOptions) {
  *
  * - `<taskId>-<key>.png` — CSF 3 / CSF Next without `story.test()`
  * - `<taskId>/base-story-<key>.png` — CSF Next story with `story.test()`
- * - `<parent>/<taskId>-<key>.png` — CSF Next child test
+ * - `<parent>/<taskId>-<key>.png` — CSF Next child test (`parent` is another story's folder)
  *
- * Anchored to the relative path so a shorter id (e.g. `foo`) does not pick up `foo-base-story-x.png`.
+ * Anchored to the relative path so a shorter id (e.g. `foo`) does not pick up
+ * `foo-base-story-x.png`, and a `Default` story does not also take `default/default-x.png`
+ * (same basename → one Vis panel row).
  */
 function isTaskSnapshotFile(relPath: string, taskId: string) {
 	const rel = relPath.replaceAll('\\', '/')
 	return (
 		new RegExp(`^${taskId}-[^-]*\\.png$`).test(rel) ||
 		new RegExp(`^${taskId}/base-story-[^-]*\\.png$`).test(rel) ||
-		new RegExp(`^[^/]+/${taskId}-[^-]*\\.png$`).test(rel)
+		new RegExp(`^(?!${taskId}/)[^/]+/${taskId}-[^-]*\\.png$`).test(rel)
 	)
 }
 
