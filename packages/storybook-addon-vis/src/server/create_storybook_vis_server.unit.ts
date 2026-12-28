@@ -150,6 +150,20 @@ it('lists CSF Next child test snapshots stored under the parent story folder', a
 	expect(results.map((r) => [r.type, r.fileName])).toEqual([['baseline', 'opts-back-in-x.png']])
 })
 
+it('does not list a longer-prefixed sibling story file for Foo (foo-base-story)', async ({ expect }) => {
+	writeSnapshotFile('__baselines__', 'foo-x.png')
+	writeSnapshotFile('__baselines__', 'foo-base-story-x.png')
+	writeSnapshotFile('__baselines__', 'foo/base-story-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('Foo', './src/button.stories.tsx')
+
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([
+		['baseline', 'foo-x.png'],
+		['baseline', 'base-story-x.png'],
+	])
+})
+
 describe('resolves the same folders as vitest-plugin-vis (#1001)', () => {
 	it('reads the default `__vis__/<platform>` folder when `snapshotRootDir` is not set', async ({ expect }) => {
 		vi.spyOn(process, 'cwd').mockReturnValue(tmpRoot)
