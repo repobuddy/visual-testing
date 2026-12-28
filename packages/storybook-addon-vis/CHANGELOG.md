@@ -1,5 +1,11 @@
 # CHANGE LOG
 
+## 5.1.1
+
+### Patch Changes
+
+- [#1103](https://github.com/repobuddy/visual-testing/pull/1103) [`d5d1e99`](https://github.com/repobuddy/visual-testing/commit/d5d1e99a3a6d70548896a782666f2a6dc20668aa) Thanks [@bartschriever](https://github.com/bartschriever)! - Show CSF Next `story.test()` snapshots in the Vis panel without colliding with prefix-sharing story ids.
+
 ## 5.1.0
 
 ### Minor Changes
