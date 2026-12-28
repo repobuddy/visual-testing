@@ -1,0 +1,4 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{J as o,n as e,q as i,r}from"./iframe-BorqmSkR.js";import{n as a,t}from"./Button-9UxHZFFN.js";var s,c,l,u,d;function f(){return(f=n((()=>{i(),e(),a(),o(),{expect:s,fn:c}=__STORYBOOK_MODULE_TEST__,l=r.meta({title:`Example/StoryTest`,component:t,args:{onClick:c()}}),(u=l.story({tags:[`snapshot`],args:{label:`Snap`}})).test(`variant one`,async({canvas:n})=>{await s(n.getByRole(`button`)).toBeInTheDocument()}),u.test(`opts back in`,{parameters:{snapshot:{enable:!0}}},async({canvas:n})=>{await s(n.getByRole(`button`)).toBeInTheDocument()}),d=[`Snap`],u.input.parameters={...u.input.parameters,docs:{...u.input.parameters?.docs,source:{originalSource:`meta.story({
+	tags: ['snapshot'],
+	args: { label: 'Snap' },
+})`,...u.input.parameters?.docs?.source}}}})))()}f();export{u as Snap,d as __namedExportsOrder};
