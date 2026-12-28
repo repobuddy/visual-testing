@@ -1,0 +1,5 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{B as t,C as e,b as r,w as i,y as a}from"./iframe-DJzxZcaG.js";function o(n){let t={code:`code`,h1:`h1`,p:`p`,...i(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`node`}),`
+`,c.jsx(t.h1,{id:`storybook-addon-visnode`,children:c.jsx(t.code,{children:`storybook-addon-vis/node`})}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.code,{children:`storybook-addon-vis/node`}),` provides functionality to configure the Storybook Visual Testing addon in the `,c.jsx(t.code,{children:`.storybook/main.ts`}),` file.`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.code,{children:`.storybook/main.ts`}),` is run on the server side,
+so the code it uses are separated from the client side code.`]})]})}function s(n={}){let{wrapper:t}={...i(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=t(),e(),r()})))()}l();export{s as default};
