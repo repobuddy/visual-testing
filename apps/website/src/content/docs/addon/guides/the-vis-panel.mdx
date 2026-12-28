@@ -16,6 +16,8 @@ This is why the [published Storybooks](/visual-testing/addon/examples/) have no 
 
 The panel asks the Storybook server for the snapshot images of the selected story.
 It reads them from the snapshot folders, so it shows what the last Vitest run wrote.
+Stories written with CSF Next `story.test()` keep those images under `<story>/`, such as `snap/base-story-<key>.png`.
+The panel reads that layout as well as `<story>-<key>.png`.
 Run Vitest, then press refresh in the panel.
 
 ## Read it

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { platform } from 'node:process'
 import { globSync } from 'glob'
 import ci from 'is-ci'
-import { basename, resolve } from 'pathe'
+import { basename, relative, resolve } from 'pathe'
 import {
 	BASELINE_DIR,
 	DIFF_DIR,
@@ -47,17 +47,15 @@ export function createStorybookVisServer(options: StorybookVisOptions) {
 				})
 				.flatMap(({ snapshotRootDir, snapshotSubpath }) => {
 					const taskId = name.replace(/[^a-z0-9]/gi, '-').toLowerCase()
-					const taskGlob = `${taskId}-*.png`
-					const baselineGlob = resolve(snapshotRootDir, BASELINE_DIR, snapshotSubpath, taskGlob)
-					const resultGlob = resolve(snapshotRootDir, RESULT_DIR, snapshotSubpath, taskGlob)
-					const diffGlob = resolve(snapshotRootDir, DIFF_DIR, snapshotSubpath, taskGlob)
-
-					const taskIdRegex = new RegExp(`${taskId}-[^-]*.png$`)
-					const isSnapshotFile = (filePath: string) =>
-						taskIdRegex.test(filePath) && !filePath.endsWith(REVIEW_IMAGE_SUFFIX)
-					const baselineFiles = globSync(baselineGlob).filter(isSnapshotFile)
-					const resultFiles = globSync(resultGlob).filter(isSnapshotFile)
-					const diffFiles = globSync(diffGlob).filter(isSnapshotFile)
+					const taskGlob = `{${taskId}-*.png,${taskId}/base-story-*.png,*/${taskId}-*.png}`
+					const baselineDir = resolve(snapshotRootDir, BASELINE_DIR, snapshotSubpath)
+					const resultDir = resolve(snapshotRootDir, RESULT_DIR, snapshotSubpath)
+					const diffDir = resolve(snapshotRootDir, DIFF_DIR, snapshotSubpath)
+					const isSnapshotFile = (dir: string) => (filePath: string) =>
+						isTaskSnapshotFile(relative(dir, filePath), taskId) && !filePath.endsWith(REVIEW_IMAGE_SUFFIX)
+					const baselineFiles = globSync(resolve(baselineDir, taskGlob)).filter(isSnapshotFile(baselineDir))
+					const resultFiles = globSync(resolve(resultDir, taskGlob)).filter(isSnapshotFile(resultDir))
+					const diffFiles = globSync(resolve(diffDir, taskGlob)).filter(isSnapshotFile(diffDir))
 					return [
 						...baselineFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'baseline')),
 						...resultFiles.map((filePath) => mapFileToResult(filePath, snapshotRootDir, 'result')),
@@ -66,6 +64,26 @@ export function createStorybookVisServer(options: StorybookVisOptions) {
 				})
 		},
 	}
+}
+
+/**
+ * Whether `relPath` (relative to the story's snapshot subpath) belongs to `taskId`.
+ *
+ * - `<taskId>-<key>.png` — CSF 3 / CSF Next without `story.test()`
+ * - `<taskId>/base-story-<key>.png` — CSF Next story with `story.test()`
+ * - `<parent>/<taskId>-<key>.png` — CSF Next child test (`parent` is another story's folder)
+ *
+ * Anchored to the relative path so a shorter id (e.g. `foo`) does not pick up
+ * `foo-base-story-x.png`, and a `Default` story does not also take `default/default-x.png`
+ * (same basename → one Vis panel row).
+ */
+function isTaskSnapshotFile(relPath: string, taskId: string) {
+	const rel = relPath.replaceAll('\\', '/')
+	return (
+		new RegExp(`^${taskId}-[^-]*\\.png$`).test(rel) ||
+		new RegExp(`^${taskId}/base-story-[^-]*\\.png$`).test(rel) ||
+		new RegExp(`^(?!${taskId}/)[^/]+/${taskId}-[^-]*\\.png$`).test(rel)
+	)
 }
 
 function mapFileToResult(

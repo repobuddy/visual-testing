@@ -28,9 +28,9 @@ afterEach(() => {
 })
 
 function writeSnapshotFile(dir: string, filename: string, root = tmpRoot) {
-	const folder = join(root, dir, 'button.stories.tsx')
-	mkdirSync(folder, { recursive: true })
-	writeFileSync(join(folder, filename), '')
+	const filePath = join(root, dir, 'button.stories.tsx', filename)
+	mkdirSync(join(filePath, '..'), { recursive: true })
+	writeFileSync(filePath, '')
 }
 
 it('does not list the review image or the changed regions as a diff', async ({ expect }) => {
@@ -121,6 +121,63 @@ it('names the story folder lookup after the story name, lowercased with other ch
 	const results = await server.getImageSnapshotResults('My Story', './src/button.stories.tsx')
 
 	expect(results.map((r) => r.fileName)).toEqual(['my-story-1.png'])
+})
+
+it('lists CSF Next snapshots stored under the story folder for a story with story.test()', async ({ expect }) => {
+	writeSnapshotFile('__baselines__', 'snap/base-story-x.png')
+	writeSnapshotFile('__results__', 'snap/base-story-x.png')
+	writeSnapshotFile('__diffs__', 'snap/base-story-x.png')
+	writeSnapshotFile('__baselines__', 'other/base-story-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('Snap', './src/button.stories.tsx')
+
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([
+		['baseline', 'base-story-x.png'],
+		['result', 'base-story-x.png'],
+		['diff', 'base-story-x.png'],
+	])
+})
+
+it('lists CSF Next child test snapshots stored under the parent story folder', async ({ expect }) => {
+	writeSnapshotFile('__baselines__', 'snap/opts-back-in-x.png')
+	writeSnapshotFile('__baselines__', 'snap/base-story-x.png')
+	writeSnapshotFile('__baselines__', 'variant-one-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('opts back in', './src/button.stories.tsx')
+
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([['baseline', 'opts-back-in-x.png']])
+})
+
+it('does not list a longer-prefixed sibling story file for Foo (foo-base-story)', async ({ expect }) => {
+	writeSnapshotFile('__baselines__', 'foo-x.png')
+	writeSnapshotFile('__baselines__', 'foo-base-story-x.png')
+	writeSnapshotFile('__baselines__', 'foo/base-story-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('Foo', './src/button.stories.tsx')
+
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([
+		['baseline', 'foo-x.png'],
+		['baseline', 'base-story-x.png'],
+	])
+})
+
+it('does not collapse a Default story with a child test also named default into one row', async ({ expect }) => {
+	writeSnapshotFile('__baselines__', 'default-x.png')
+	writeSnapshotFile('__baselines__', 'default/base-story-x.png')
+	writeSnapshotFile('__baselines__', 'default/default-x.png')
+
+	const server = createStorybookVisServer({ visProjects: [{ snapshotRootDir }] })
+	const results = await server.getImageSnapshotResults('Default', './src/button.stories.tsx')
+
+	// Flat default-x.png and default/default-x.png share a basename; including both
+	// collapses them into one Vis panel row. Keep the story's own snapshots only.
+	expect(results.map((r) => [r.type, r.fileName])).toEqual([
+		['baseline', 'default-x.png'],
+		['baseline', 'base-story-x.png'],
+	])
 })
 
 describe('resolves the same folders as vitest-plugin-vis (#1001)', () => {
