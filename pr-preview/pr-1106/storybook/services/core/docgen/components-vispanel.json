@@ -1,0 +1,117 @@
+{
+  "components": {
+    "components-vispanel": {
+      "id": "components-vispanel",
+      "path": "./src/components/vis_panel.stories.tsx",
+      "name": "VisPanel",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "VisPanel",
+        "exportName": "VisPanel",
+        "filePath": "src/components/vis_panel.tsx",
+        "props": {
+          "active": {
+            "name": "active",
+            "required": true,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/vis_panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/vis_panel.tsx"
+              }
+            ]
+          },
+          "getSnapshotResults": {
+            "name": "getSnapshotResults",
+            "required": true,
+            "type": {
+              "name": "() => Promise<ImageSnapshotResults[]>"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/vis_panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/vis_panel.tsx"
+              }
+            ]
+          },
+          "onRefresh": {
+            "name": "onRefresh",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/vis_panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/vis_panel.tsx"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "active": {
+          "name": "active",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            }
+          }
+        },
+        "getSnapshotResults": {
+          "name": "getSnapshotResults",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => Promise<ImageSnapshotResults[]>"
+          },
+          "table": {
+            "type": {
+              "summary": "() => Promise<ImageSnapshotResults[]>"
+            }
+          }
+        },
+        "onRefresh": {
+          "name": "onRefresh",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

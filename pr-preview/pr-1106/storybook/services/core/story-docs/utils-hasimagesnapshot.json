@@ -1,0 +1,20 @@
+{
+  "components": {
+    "utils-hasimagesnapshot": {
+      "id": "utils-hasimagesnapshot",
+      "name": "hasImageSnapshot",
+      "path": "./src/client/has_image_snapshot.stories.tsx",
+      "stories": {
+        "utils-hasimagesnapshot--always-false-in-storybook": {
+          "id": "utils-hasimagesnapshot--always-false-in-storybook",
+          "name": "Always False In Storybook",
+          "snippet": "const AlwaysFalseInStorybook = (_, { loaded: { hasImageSnapshot } }) => <div data-testid=\"subject\">{String(hasImageSnapshot)}</div>;",
+          "template": [
+            "const AlwaysFalseInStorybook = (_, { loaded: { hasImageSnapshot } }) => <div data-testid=\"subject\">{String(hasImageSnapshot)}</div>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

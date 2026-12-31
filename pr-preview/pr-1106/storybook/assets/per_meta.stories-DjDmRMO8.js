@@ -1,0 +1,3 @@
+import{a,n}from"./rolldown-runtime-Dxh6kD9_.js";import{lt as t}from"./iframe-_n8nnGcl.js";var r,i,e,o,s;function c(){return(c=n((()=>{r=a(t(),1),i={title:`tags/per meta`,render:()=>r.createElement(r.Fragment,null,`unit test`),tags:[`snapshot`],parameters:{layout:`centered`}},e={},o={tags:[`!snapshot`]},s=[`TakeSnapshot`,`SkipSnapshot`],e.parameters={...e.parameters,docs:{...e.parameters?.docs,source:{originalSource:`{}`,...e.parameters?.docs?.source}}},o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{
+	tags: ['!snapshot'],
+}`,...o.parameters?.docs?.source}}}})))()}c();export{o as SkipSnapshot,e as TakeSnapshot,s as __namedExportsOrder,i as default};
