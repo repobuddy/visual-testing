@@ -337,8 +337,8 @@ importers:
         specifier: ^2.1.0
         version: 2.2.0(react@19.3.1)
       glob:
-        specifier: ^14.0.2
-        version: 14.0.9
+        specifier: ^15.0.0
+        version: 15.0.16
       is-ci:
         specifier: ^4.1.0
         version: 4.1.0
@@ -458,8 +458,8 @@ importers:
         specifier: ^1.7.2
         version: 1.7.2
       glob:
-        specifier: ^14.0.2
-        version: 14.0.9
+        specifier: ^15.0.0
+        version: 15.0.16
       is-ci:
         specifier: ^4.1.0
         version: 4.1.0
